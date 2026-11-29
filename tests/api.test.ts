@@ -1,0 +1,239 @@
+/**
+ * API-г жинхэнэ Postgres (PGlite, санах ойд) дээр шалгана.
+ * Neon холболт шаардлагагүй.
+ */
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { PGlite } from "@electric-sql/pglite";
+import { drizzle } from "drizzle-orm/pglite";
+import * as schema from "@/db/schema";
+import { setDb, type DB } from "@/db";
+import { seed, DEMO_PHONE, ADMIN_PHONE } from "@/db/seed";
+
+// next/headers-ийг энгийн хувилбараар солих
+const jar = new Map<string, string>();
+let authHeader: string | null = null;
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    get: (k: string) => (jar.has(k) ? { name: k, value: jar.get(k)! } : undefined),
+    set: (k: string, v: string) => void jar.set(k, v),
+    delete: (k: string) => void jar.delete(k),
+  }),
+  headers: async () => new Headers(authHeader ? { authorization: authHeader } : {}),
+}));
+
+process.env.AUTH_SECRET = "test-secret-test-secret-test-secret";
+process.env.OTP_DEV_MODE = "true";
+
+const otpReq = await import("@/app/api/auth/otp/request/route");
+const otpVerify = await import("@/app/api/auth/otp/verify/route");
+const me = await import("@/app/api/me/route");
+const deps = await import("@/app/api/departments/route");
+const docs = await import("@/app/api/doctors/route");
+const slots = await import("@/app/api/doctors/[id]/slots/route");
+const appts = await import("@/app/api/appointments/route");
+const appt = await import("@/app/api/appointments/[id]/route");
+const triage = await import("@/app/api/triage/route");
+const answer = await import("@/app/api/triage/[id]/answer/route");
+const meds = await import("@/app/api/medications/route");
+const today = await import("@/app/api/medications/today/route");
+const logs = await import("@/app/api/medications/[id]/logs/route");
+const glucose = await import("@/app/api/glucose/route");
+const adminAppts = await import("@/app/api/admin/appointments/route");
+const adminStats = await import("@/app/api/admin/stats/route");
+const i18n = await import("@/app/api/i18n/route");
+
+const url = (p: string) => `http://localhost${p}`;
+const get = (p: string) => new Request(url(p));
+const send = (p: string, method: string, data?: unknown) =>
+  new Request(url(p), { method, headers: { "content-type": "application/json" }, body: data === undefined ? undefined : JSON.stringify(data) });
+const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
+const json = async (r: Response) => ({ status: r.status, data: await r.json() });
+
+// OTP-г утас бүрт минутад 1 удаа л авна, тиймээс token-ийг хадгална
+const tokens = new Map<string, string>();
+async function login(phone: string) {
+  jar.clear();
+  authHeader = null;
+  const cached = tokens.get(phone);
+  if (cached) return void jar.set("session", cached);
+  const { data } = await json(await otpReq.POST(send("/api/auth/otp/request", "POST", { phone })));
+  const res = await json(await otpVerify.POST(send("/api/auth/otp/verify", "POST", { phone, code: data.devCode })));
+  tokens.set(phone, res.data.token);
+  return res.data;
+}
+
+// Ирэх ажлын өдрийг UB цагаар олох
+function nextWeekday() {
+  const d = new Date(Date.now() + 8 * 3600_000 + 86_400_000);
+  while ([0, 6].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+beforeAll(async () => {
+  const client = new PGlite();
+  const dir = path.resolve(__dirname, "../drizzle");
+  for (const f of readdirSync(dir).filter((x) => x.endsWith(".sql")).sort()) {
+    for (const stmt of readFileSync(path.join(dir, f), "utf8").split("--> statement-breakpoint")) {
+      if (stmt.trim()) await client.exec(stmt);
+    }
+  }
+  const db = drizzle(client, { schema }) as unknown as DB;
+  setDb(db);
+  await seed(db);
+}, 60_000);
+
+beforeEach(() => {
+  jar.clear();
+  authHeader = null;
+});
+
+describe("auth", () => {
+  it("буруу дугаар 400", async () => {
+    const r = await json(await otpReq.POST(send("/api/auth/otp/request", "POST", { phone: "12345678" })));
+    expect(r.status).toBe(400);
+    expect(r.data.error).toBe("INVALID_PHONE");
+  });
+
+  it("OTP-оор нэвтэрч, буруу код 2 оролдлого үлдэнэ", async () => {
+    const phone = "95001122";
+    const { data } = await json(await otpReq.POST(send("/api/auth/otp/request", "POST", { phone })));
+    expect(data.devCode).toMatch(/^\d{6}$/);
+    const wrong = data.devCode === "000000" ? "111111" : "000000";
+    const bad = await json(await otpVerify.POST(send("/api/auth/otp/verify", "POST", { phone, code: wrong })));
+    expect(bad.status).toBe(400);
+    expect(bad.data.message).toContain("2 оролдлого");
+    const good = await json(await otpVerify.POST(send("/api/auth/otp/verify", "POST", { phone, code: data.devCode })));
+    expect(good.status).toBe(200);
+    expect(good.data.isNew).toBe(true);
+    expect(jar.get("session")).toBeTruthy();
+  });
+
+  it("нэвтрээгүй бол /api/me 401", async () => {
+    expect((await me.GET()).status).toBe(401);
+  });
+});
+
+describe("профайл", () => {
+  it("регистр, хэл, хүртээмж шинэчлэх", async () => {
+    await login("95003344");
+    const r = await json(
+      await me.PATCH(send("/api/me", "PATCH", { name: "Тест", registerNo: "аа01020304", locale: "en", textSize: "XLARGE", onboardingSeen: true })),
+    );
+    expect(r.status).toBe(200);
+    expect(r.data).toMatchObject({ registerNo: "АА01020304", locale: "en", textSize: "XLARGE" });
+    expect(r.data.onboardingSeenAt).toBeTruthy();
+    const bad = await json(await me.PATCH(send("/api/me", "PATCH", { registerNo: "AB12" })));
+    expect(bad.status).toBe(400);
+  });
+});
+
+describe("цаг захиалга", () => {
+  it("тасаг англиар, эмч, сул цаг, захиалах, давхар захиалга 409, цуцлах", async () => {
+    const d = await json(await deps.GET(get("/api/departments?lang=en")));
+    expect(d.data.find((x: { slug: string }) => x.slug === "internal").name).toBe("Internal medicine");
+
+    const list = await json(await docs.GET(get("/api/doctors?department=internal")));
+    expect(list.data.length).toBe(2);
+    const doctorId = list.data[0].id;
+
+    const day = nextWeekday();
+    const s = await json(await slots.GET(get(`/api/doctors/${doctorId}/slots?date=${day}`), ctx(doctorId)));
+    expect(s.data.slots.length).toBe(24); // 09:00–17:00, 20 мин
+
+    await login(DEMO_PHONE);
+    const startsAt = s.data.slots[0].startsAt;
+    const created = await json(await appts.POST(send("/api/appointments", "POST", { doctorId, startsAt, reason: "Толгой өвдөнө" })));
+    expect(created.status).toBe(201);
+    expect(created.data.status).toBe("CONFIRMED");
+
+    const dup = await json(await appts.POST(send("/api/appointments", "POST", { doctorId, startsAt })));
+    expect(dup.status).toBe(409);
+
+    const after = await json(await slots.GET(get(`/api/doctors/${doctorId}/slots?date=${day}`), ctx(doctorId)));
+    expect(after.data.slots.length).toBe(23);
+
+    const mine = await json(await appts.GET(get("/api/appointments")));
+    expect(mine.data[0].doctor.department.slug).toBe("internal");
+
+    const cancelled = await json(await appt.DELETE(get(""), ctx(created.data.id)));
+    expect(cancelled.data.status).toBe("CANCELLED");
+    const again = await json(await appts.POST(send("/api/appointments", "POST", { doctorId, startsAt })));
+    expect(again.status).toBe(201); // цуцалсан цагийг дахин авч болно
+  });
+});
+
+describe("AI үнэлгээ", () => {
+  it("нэвтрэлгүй, улаан тэмдэгтэй бол 2 асуултын дараа 103", async () => {
+    const start = await json(await triage.POST());
+    expect(start.data.progress).toMatchObject({ current: 1, total: 7 });
+    const { id, guestToken } = start.data;
+    const a1 = await json(await answer.POST(send("", "POST", { questionId: "symptom", value: "цээж өвдөж байна", guestToken }), ctx(id)));
+    expect(a1.data.progress.current).toBe(2);
+    const a2 = await json(await answer.POST(send("", "POST", { questionId: "red_flags", value: ["chest_pain"], guestToken }), ctx(id)));
+    expect(a2.data.result.urgency).toBe("EMERGENCY");
+
+    const other = await json(await answer.POST(send("", "POST", { questionId: "pain", value: 3, guestToken: "x" }), ctx(id)));
+    expect(other.status).toBe(403);
+  });
+});
+
+describe("эм, сахар", () => {
+  it("өнөөдрийн хуваарь, уусан тэмдэглэх, сахар", async () => {
+    await login(DEMO_PHONE);
+    const created = await json(
+      await meds.POST(send("/api/medications", "POST", { name: "Амоксициллин", form: "CAPSULE", strength: "250 мг", times: ["08:00", "13:00"] })),
+    );
+    expect(created.status).toBe(201);
+
+    const t = await json(await today.GET(get("/api/medications/today")));
+    expect(t.data.summary.total).toBe(5);
+    expect(t.data.groups.map((g: { period: string }) => g.period)).toEqual(["morning", "afternoon", "evening"]);
+
+    const dose = t.data.groups[0].doses.find((x: { name: string }) => x.name === "Амоксициллин");
+    const l = await json(await logs.POST(send("", "POST", { scheduledAt: dose.scheduledAt, status: "TAKEN" }), ctx(dose.medicationId)));
+    expect(l.status).toBe(201);
+    const t2 = await json(await today.GET(get("/api/medications/today")));
+    expect(t2.data.summary.taken).toBe(1);
+
+    const g = await json(await glucose.POST(send("/api/glucose", "POST", { value: 11.2, source: "NFC", context: "after_meal" })));
+    expect(g.data.level).toBe("HIGH");
+    const gl = await json(await glucose.GET(get("/api/glucose?hours=8")));
+    expect(gl.data.latest.value).toBe(11.2);
+  });
+});
+
+describe("админ", () => {
+  it("өвчтөн админ руу хандвал 403, админ бол KPI", async () => {
+    await login(DEMO_PHONE);
+    expect((await adminStats.GET(get("/api/admin/stats"))).status).toBe(403);
+    await login(ADMIN_PHONE);
+    const s = await json(await adminStats.GET(get("/api/admin/stats")));
+    expect(s.status).toBe(200);
+    expect(s.data.activeDoctors).toBe(7);
+    const a = await json(await adminAppts.GET(get("/api/admin/appointments?status=CONFIRMED")));
+    expect(a.status).toBe(200);
+    expect(a.data.length).toBeGreaterThan(0);
+  });
+});
+
+describe("rate limit", () => {
+  it("1 минутад 2 дахь код 429", async () => {
+    const r = await json(await otpReq.POST(send("/api/auth/otp/request", "POST", { phone: DEMO_PHONE })));
+    expect(r.status).toBe(429);
+  });
+
+  it("Bearer token-оор нэвтэрнэ", async () => {
+    authHeader = `Bearer ${tokens.get(DEMO_PHONE)}`;
+    const r = await json(await me.GET());
+    expect(r.data.name).toBe("Бат Сараа");
+  });
+});
+
+describe("i18n", () => {
+  it("англи текст", async () => {
+    const r = await json(await i18n.GET(get("/api/i18n?lang=en")));
+    expect(r.data.check_symptoms).toBe("Check symptoms");
+  });
+});
