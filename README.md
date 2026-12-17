@@ -79,6 +79,7 @@ npm run dev                 # http://localhost:3000
 | `GET` `POST` | `/api/payments/qpay/callback?appt=` | QPay-ийн мэдэгдэл (QPay-ээс дахин шалгаж баталгаажуулна) |
 | `GET` | `/api/packages` | Багц үйлчилгээ (Бүтэн биеийн шинжилгээ гэх мэт) |
 | `GET` | `/api/appointments/:id/ics?t=` | Хуанлид нэмэх (.ics). `t` нь захиалгын `calendarToken` |
+| `POST` | `/api/ai/transcribe` | Дуут горим: бичсэн дууг (base64) текст болгоно (Gemini) |
 | `GET` | `/api/me/history` | Өнгөрсөн үзлэг, AI үнэлгээ |
 | `GET` | `/api/notifications` | Ойрын цаг, эм уух цаг, цуцлагдсан цаг |
 
