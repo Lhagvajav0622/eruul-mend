@@ -51,7 +51,7 @@ export const GET = handler(async (req: Request) => {
       patient: { columns: { id: true, name: true, phone: true, registerNo: true, bloodType: true, allergies: true } },
       familyMember: true,
       doctor: { with: { department: true } },
-      assessment: { columns: { urgency: true, specialty: true, reasons: true } },
+      assessment: { columns: { urgency: true, specialty: true, reasons: true, ai: true } },
     },
     orderBy: asc(appointments.startsAt),
     limit: 200,
