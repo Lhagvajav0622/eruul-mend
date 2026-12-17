@@ -43,6 +43,11 @@ const glucose = await import("@/app/api/glucose/route");
 const adminAppts = await import("@/app/api/admin/appointments/route");
 const adminStats = await import("@/app/api/admin/stats/route");
 const i18n = await import("@/app/api/i18n/route");
+const adminPatients = await import("@/app/api/admin/patients/route");
+const adminPatient = await import("@/app/api/admin/patients/[id]/route");
+const adminReports = await import("@/app/api/admin/reports/route");
+const history = await import("@/app/api/me/history/route");
+const notifications = await import("@/app/api/notifications/route");
 
 const url = (p: string) => `http://localhost${p}`;
 const get = (p: string) => new Request(url(p));
@@ -215,6 +220,34 @@ describe("админ", () => {
     const a = await json(await adminAppts.GET(get("/api/admin/appointments?status=CONFIRMED")));
     expect(a.status).toBe(200);
     expect(a.data.length).toBeGreaterThan(0);
+  });
+
+  it("өвчтөнүүд, профайл, тайлан", async () => {
+    await login(ADMIN_PHONE);
+    const list = await json(await adminPatients.GET(get("/api/admin/patients")));
+    expect(list.status).toBe(200);
+    expect(list.data.length).toBeGreaterThan(0);
+    expect(list.data[0]).toHaveProperty("lastVisit");
+    expect((await json(await adminPatients.GET(get("/api/admin/patients?q=zzzz")))).data).toEqual([]);
+    const one = await json(await adminPatient.GET(get("/"), ctx(list.data[0].id)));
+    expect(one.status).toBe(200);
+    expect(one.data.visits.length).toBeGreaterThan(0);
+    expect((await adminPatient.GET(get("/"), ctx("nope"))).status).toBe(404);
+    const r = await json(await adminReports.GET(get("/api/admin/reports?days=30")));
+    expect(r.status).toBe(200);
+    expect(r.data).toHaveProperty("byDepartment");
+  });
+});
+
+describe("өвчтөний түүх, мэдэгдэл", () => {
+  it("нэвтэрсэн хэрэглэгчийн түүх, мэдэгдэл", async () => {
+    await login(DEMO_PHONE);
+    const h = await json(await history.GET());
+    expect(h.status).toBe(200);
+    expect(Array.isArray(h.data.visits)).toBe(true);
+    const n = await json(await notifications.GET());
+    expect(n.status).toBe(200);
+    expect(Array.isArray(n.data)).toBe(true);
   });
 });
 

@@ -70,6 +70,8 @@ npm run dev                 # http://localhost:3000
 | `GET` | `/api/me` | Профайл, хүртээмж, гэр бүл |
 | `PATCH` | `/api/me` | `name, registerNo (УБ95031212), bloodType, allergies, locale (mn/en), textSize, highContrast, readAloud, speakForMe, reduceMotion, haptics, onboardingSeen` |
 | `GET` `POST` | `/api/me/family` | Гэр бүлийн гишүүд (тэдний өмнөөс цаг авна) |
+| `GET` | `/api/me/history` | Өнгөрсөн үзлэг, AI үнэлгээ |
+| `GET` | `/api/notifications` | Ойрын цаг, эм уух цаг, цуцлагдсан цаг |
 
 ### AI үнэлгээ
 Нэвтрэлгүй ашиглаж болно. 7 хүртэл асуулт асууна; улаан тэмдэг (цээж өвдөх, амьсгаа давчдах…) илэрвэл шууд **103** гэж дүгнэнэ.
@@ -106,6 +108,9 @@ npm run dev                 # http://localhost:3000
 | | | |
 |---|---|---|
 | `GET` | `/api/admin/stats?date=` | Өдрийн KPI |
+| `GET` | `/api/admin/patients?q=&days=` | Өвчтөнүүд, сүүлийн ба дараагийн үзлэг |
+| `GET` | `/api/admin/patients/:id` | Өвчтөний профайл: үзлэг, AI үнэлгээ, эм, сахар |
+| `GET` | `/api/admin/reports?days=30` | Тайлан: өдрөөр, тасгаар, төлөвөөр |
 | `GET` | `/api/admin/appointments?date=&status=&department=&doctorId=&urgency=` | Захиалгууд |
 | `PATCH` | `/api/admin/appointments/:id` | `{ status, doctorNote }` |
 
@@ -139,7 +144,7 @@ tests/             Vitest
 ## Vercel дээр байршуулах
 
 1. [vercel.com/new](https://vercel.com/new) → энэ repo-г import хийнэ.
-2. Environment Variables: `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `OTP_DEV_MODE=false`.
+2. Environment Variables: `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `OTP_DEV_MODE=false`, `CORS_ORIGINS` (гар утасны вэб аппын домэйн, таслалаар).
 3. Deploy. Schema өөрчлөгдөх бүрт `npm run db:migrate`.
 
 ## Дараагийн алхам
