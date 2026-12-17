@@ -9,11 +9,14 @@ import { QUESTIONS, type Answer, type TriageResult } from "./triage";
  * яаралтай байдлыг ӨСГӨЖ болно, хэзээ ч бууруулахгүй.
  * AI ажиллахгүй бол (түлхүүргүй, хугацаа хэтэрсэн, буруу хариу) null буцаана, апп дүрмээрээ үргэлжилнэ.
  *
- * Тохиргоо: AI_MODEL (анхдагч anthropic/claude-haiku-5.5), AI_DISABLED=true бол унтраана.
- * Нэвтрэлт: Vercel дээр OIDC-оор автоматаар, бусад үед AI_GATEWAY_API_KEY.
+ * Хоёр замтай:
+ * - GEMINI_API_KEY байвал Google Gemini API (туршилтад; үнэгүй хувилбарт жинхэнэ өвчтөний мэдээлэл бүү илгээ)
+ * - үгүй бол Vercel AI Gateway (Vercel дээр OIDC-оор автоматаар, эсвэл AI_GATEWAY_API_KEY)
+ * AI_MODEL-оор загварыг сольж болно, AI_DISABLED=true бол унтраана.
  */
 
 const GATEWAY = "https://ai-gateway.vercel.sh/v1/chat/completions";
+const GEMINI = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 const ORDER: Urgency[] = ["SELF_CARE", "SOON", "TODAY", "EMERGENCY"];
 
 export const AiAdvice = z.object({
@@ -47,13 +50,26 @@ function describe(answers: Answer[], lang: "mn" | "en") {
     .join("\n");
 }
 
-async function credential() {
-  if (process.env.AI_GATEWAY_API_KEY) return process.env.AI_GATEWAY_API_KEY;
-  try {
-    return await getVercelOidcToken();
-  } catch {
-    return null;
+type Provider = { url: string; token: string; model: string; extra: Record<string, unknown> };
+
+async function provider(): Promise<Provider | null> {
+  if (process.env.GEMINI_API_KEY) {
+    return {
+      url: GEMINI,
+      token: process.env.GEMINI_API_KEY,
+      model: process.env.AI_MODEL || "gemini-3.8-flash",
+      extra: { reasoning_effort: "low" },
+    };
   }
+  let token = process.env.AI_GATEWAY_API_KEY ?? null;
+  if (!token) {
+    try {
+      token = await getVercelOidcToken();
+    } catch {
+      return null;
+    }
+  }
+  return { url: GATEWAY, token, model: process.env.AI_MODEL || "anthropic/claude-haiku-5.5", extra: { temperature: 0.2 } };
 }
 
 /** JSON-ийг текстээс салгаж авна (загвар ```json ... ``` гэж ороож болно) */
@@ -77,20 +93,20 @@ export function mergeUrgency(rule: Urgency, ai: Urgency | undefined): Urgency {
 
 export async function aiAssess(answers: Answer[], rule: TriageResult, lang: "mn" | "en" = "mn"): Promise<AiAdvice | null> {
   if (process.env.AI_DISABLED === "true") return null;
-  const token = await credential();
-  if (!token) return null;
+  const p = await provider();
+  if (!p) return null;
 
   const user = `${describe(answers, lang)}\n\nДүрмийн системийн үнэлгээ: ${rule.urgency}, чиглэл: ${rule.specialty}.${
     lang === "en" ? "\nAnswer in English." : "\nМонгол хэлээр хариул."
   }`;
   try {
-    const res = await fetch(GATEWAY, {
+    const res = await fetch(p.url, {
       method: "POST",
-      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      headers: { authorization: `Bearer ${p.token}`, "content-type": "application/json" },
       body: JSON.stringify({
-        model: process.env.AI_MODEL || "anthropic/claude-haiku-5.5",
-        max_tokens: 700,
-        temperature: 0.2,
+        model: p.model,
+        max_tokens: 2000,
+        ...p.extra,
         messages: [
           { role: "system", content: SYSTEM },
           { role: "user", content: user },
@@ -99,13 +115,13 @@ export async function aiAssess(answers: Answer[], rule: TriageResult, lang: "mn"
       signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) {
-      console.error("AI gateway", res.status, (await res.text()).slice(0, 300));
+      console.error("AI", p.url.includes("google") ? "gemini" : "gateway", res.status, (await res.text()).slice(0, 300));
       return null;
     }
     const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
     return parseAdvice(data.choices?.[0]?.message?.content ?? "");
   } catch (e) {
-    console.error("AI gateway", e instanceof Error ? e.message : e);
+    console.error("AI", e instanceof Error ? e.message : e);
     return null;
   }
 }
