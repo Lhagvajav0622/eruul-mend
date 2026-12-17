@@ -61,7 +61,7 @@ async function provider(): Promise<Provider | null> {
       url: GEMINI,
       token: process.env.GEMINI_API_KEY,
       model: process.env.AI_MODEL || "gemini-3.8-flash",
-      extra: { reasoning_effort: "minimal" },
+      extra: { reasoning_effort: "low" },
     };
   }
   let token = process.env.AI_GATEWAY_API_KEY ?? null;
