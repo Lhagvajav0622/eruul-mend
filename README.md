@@ -32,7 +32,7 @@ npm run dev                 # http://localhost:3000
 | `DIRECT_URL` | Neon → **Direct** connection (migration-д). Хоосон бол `DATABASE_URL` ашиглана |
 | `AUTH_SECRET` | JWT нууц түлхүүр, 32+ тэмдэгт (`openssl rand -base64 32`) |
 | `GEMINI_API_KEY` | Байвал Gemini API-г ашиглана (туршилтад). Үнэгүй хувилбарт жинхэнэ өвчтөний мэдээлэл бүү илгээ |
-| `AI_MODEL` | Загвар (анхдагч Gemini: `gemini-3.8-flash`, Gateway: `anthropic/claude-haiku-5.5`). Vercel дээр OIDC-оор нэвтэрнэ, бусад газар `AI_GATEWAY_API_KEY`. `AI_DISABLED=true` бол унтраана |
+| `AI_MODEL` | Загвар (анхдагч Gemini: `gemini-3.1-flash-lite`, Gateway: `anthropic/claude-haiku-5.5`). Vercel дээр OIDC-оор нэвтэрнэ, бусад газар `AI_GATEWAY_API_KEY`. `AI_DISABLED=true` бол унтраана |
 | `OTP_DEV_MODE` | `true` бол OTP кодыг хариунд `devCode` болгож буцаана. Production-д `false` |
 
 ### Туршилтын хэрэглэгч (seed)
