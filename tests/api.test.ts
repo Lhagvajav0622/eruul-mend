@@ -51,6 +51,8 @@ const notifications = await import("@/app/api/notifications/route");
 const chat = await import("@/app/api/triage/[id]/chat/route");
 const payment = await import("@/app/api/appointments/[id]/payment/route");
 const testPay = await import("@/app/api/appointments/[id]/payment/test-pay/route");
+const ics = await import("@/app/api/appointments/[id]/ics/route");
+const packages = await import("@/app/api/packages/route");
 
 const url = (p: string) => `http://localhost${p}`;
 const get = (p: string) => new Request(url(p));
@@ -180,6 +182,22 @@ describe("цаг захиалга", () => {
     expect((await json(await payment.GET(get(""), ctx(again.data.id)))).data.status).toBe("PAID");
     const confirmed = await json(await appt.GET(get(""), ctx(again.data.id)));
     expect(confirmed.data.status).toBe("CONFIRMED");
+
+    // Хуанли: зөв token-оор .ics, буруугаар 404
+    const cal = await ics.GET(get(`/x?t=${confirmed.data.calendarToken}`), ctx(again.data.id));
+    expect(cal.status).toBe(200);
+    expect(await cal.text()).toContain("BEGIN:VEVENT");
+    expect((await ics.GET(get("/x?t=bad"), ctx(again.data.id))).status).toBe(404);
+
+    // Багц: үнэ нь багцынх
+    const pk = await json(await packages.GET(get("/api/packages")));
+    expect(pk.data[0].price).toBe(100000);
+    const withPkg = await json(
+      await appts.POST(send("/api/appointments", "POST", { doctorId, startsAt: s.data.slots[5].startsAt, packageId: pk.data[0].id })),
+    );
+    expect(withPkg.data.price).toBe(100000);
+    const pkInv = await json(await payment.POST(send("", "POST"), ctx(withPkg.data.id)));
+    expect(pkInv.data.amount).toBe(100000);
   });
 });
 

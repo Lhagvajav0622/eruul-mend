@@ -77,6 +77,8 @@ npm run dev                 # http://localhost:3000
 | `POST` `GET` | `/api/appointments/:id/payment` | QPay нэхэмжлэл үүсгэх (QR, банкны апп) / төлөгдсөн эсэхийг шалгах |
 | `POST` | `/api/appointments/:id/payment/test-pay` | Зөвхөн туршилтын горимд төлөгдсөнд тооцох |
 | `GET` `POST` | `/api/payments/qpay/callback?appt=` | QPay-ийн мэдэгдэл (QPay-ээс дахин шалгаж баталгаажуулна) |
+| `GET` | `/api/packages` | Багц үйлчилгээ (Бүтэн биеийн шинжилгээ гэх мэт) |
+| `GET` | `/api/appointments/:id/ics?t=` | Хуанлид нэмэх (.ics). `t` нь захиалгын `calendarToken` |
 | `GET` | `/api/me/history` | Өнгөрсөн үзлэг, AI үнэлгээ |
 | `GET` | `/api/notifications` | Ойрын цаг, эм уух цаг, цуцлагдсан цаг |
 

@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
 import { getDb, schema } from "@/db";
 import { HttpError, handler, ok } from "@/lib/http";
@@ -9,7 +9,7 @@ type Ctx = { params: Promise<{ id: string }> };
 
 async function load(id: string, userId: string) {
   const [row] = await getDb()
-    .select({ a: appointments, fee: doctors.fee, doctorName: doctors.name })
+    .select({ a: appointments, fee: sql<number>`coalesce(${appointments.price}, ${doctors.fee})`.mapWith(Number), doctorName: doctors.name })
     .from(appointments)
     .innerJoin(doctors, eq(doctors.id, appointments.doctorId))
     .where(and(eq(appointments.id, id), eq(appointments.patientId, userId)));

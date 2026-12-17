@@ -175,6 +175,10 @@ export const appointments = pgTable(
       .unique()
       .references(() => assessments.id),
     paidAmount: integer("paid_amount").notNull().default(0),
+    /** Төлөх дүн (эмчийн үзлэг эсвэл багцын үнэ). null бол эмчийн fee */
+    price: integer("price"),
+    /** Багц үйлчилгээ (src/lib/packages.ts) */
+    packageId: text("package_id"),
     /** QPay нэхэмжлэлийн дугаар (төлбөр хүлээж байх үед) */
     invoiceId: text("invoice_id"),
     /** Төлөгдөөгүй бол энэ хүртэл цагийг барина, дараа нь автоматаар цуцлагдана */

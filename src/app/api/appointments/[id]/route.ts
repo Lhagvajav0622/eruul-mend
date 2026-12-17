@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
 import { getDb, schema } from "@/db";
 import { HttpError, handler, ok } from "@/lib/http";
+import { calendarToken } from "@/lib/calendar";
 
 const { appointments } = schema;
 type Ctx = { params: Promise<{ id: string }> };
@@ -17,7 +18,8 @@ async function own(id: string, userId: string) {
 
 export const GET = handler(async (_req: Request, { params }: Ctx) => {
   const s = await requireUser();
-  return ok(await own((await params).id, s.userId));
+  const a = await own((await params).id, s.userId);
+  return ok({ ...a, calendarToken: calendarToken(a.id) });
 });
 
 /** DELETE /api/appointments/:id — цуцлах */

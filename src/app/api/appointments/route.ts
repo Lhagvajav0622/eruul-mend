@@ -4,6 +4,8 @@ import { requireUser } from "@/lib/auth";
 import { getDb, schema } from "@/db";
 import { HttpError, body, handler, isUniqueViolation, ok } from "@/lib/http";
 import { HOLD_MINUTES, releaseExpiredHolds } from "@/lib/payments";
+import { calendarToken } from "@/lib/calendar";
+import { findPackage } from "@/lib/packages";
 
 const { appointments, doctors, familyMembers } = schema;
 
@@ -24,7 +26,7 @@ export const GET = handler(async (req: Request) => {
     },
     orderBy: past ? desc(appointments.startsAt) : asc(appointments.startsAt),
   });
-  return ok(rows);
+  return ok(rows.map((r) => ({ ...r, calendarToken: calendarToken(r.id) })));
 });
 
 const Create = z.object({
@@ -33,6 +35,7 @@ const Create = z.object({
   reason: z.string().max(300).optional(),
   familyMemberId: z.string().optional(),
   assessmentId: z.string().optional(),
+  packageId: z.string().optional(),
 });
 
 /** POST /api/appointments — цаг захиалах */
@@ -62,6 +65,9 @@ export const POST = handler(async (req: Request) => {
   }
 
   await releaseExpiredHolds();
+  const pkg = data.packageId ? findPackage(data.packageId) : undefined;
+  if (data.packageId && !pkg) throw new HttpError(404, "PACKAGE_NOT_FOUND");
+  const price = pkg?.price ?? doctor.fee;
   const endsAt = new Date(
     data.startsAt.getTime() + doctor.slotMinutes * 60_000,
   );
@@ -70,15 +76,17 @@ export const POST = handler(async (req: Request) => {
       .insert(appointments)
       .values({
         ...data,
+        reason: pkg ? [pkg.name.mn, data.reason].filter(Boolean).join(", ") : data.reason,
+        price,
         endsAt,
         patientId: s.userId,
         // Төлбөртэй бол төлбөр орох хүртэл цагийг барина (PENDING), үнэгүй бол шууд баталгаажна
-        status: doctor.fee > 0 ? "PENDING" : "CONFIRMED",
+        status: price > 0 ? "PENDING" : "CONFIRMED",
         paidAmount: 0,
-        holdUntil: doctor.fee > 0 ? new Date(Date.now() + HOLD_MINUTES * 60_000) : null,
+        holdUntil: price > 0 ? new Date(Date.now() + HOLD_MINUTES * 60_000) : null,
       })
       .returning();
-    return ok(appt, 201);
+    return ok({ ...appt, calendarToken: calendarToken(appt.id) }, 201);
   } catch (e) {
     if (isUniqueViolation(e))
       throw new HttpError(

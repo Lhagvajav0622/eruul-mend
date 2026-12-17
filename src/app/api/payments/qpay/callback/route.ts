@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { handler, ok } from "@/lib/http";
 import { markPaid, provider } from "@/lib/payments";
@@ -13,7 +13,7 @@ async function handle(req: Request) {
   const id = new URL(req.url).searchParams.get("appt");
   if (!id) return ok({ ok: true });
   const [row] = await getDb()
-    .select({ a: appointments, fee: doctors.fee })
+    .select({ a: appointments, fee: sql<number>`coalesce(${appointments.price}, ${doctors.fee})`.mapWith(Number) })
     .from(appointments)
     .innerJoin(doctors, eq(doctors.id, appointments.doctorId))
     .where(eq(appointments.id, id));
