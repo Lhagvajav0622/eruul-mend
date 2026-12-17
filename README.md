@@ -111,6 +111,7 @@ npm run dev                 # http://localhost:3000
 | `GET` | `/api/admin/patients?q=&days=` | Өвчтөнүүд, сүүлийн ба дараагийн үзлэг |
 | `GET` | `/api/admin/patients/:id` | Өвчтөний профайл: үзлэг, AI үнэлгээ, эм, сахар |
 | `GET` | `/api/admin/reports?days=30` | Тайлан: өдрөөр, тасгаар, төлөвөөр |
+| `POST` | `/api/admin/patients/:id/medications` | Эмч жор бичнэ (өвчтөний апп-д сануулга болно) |
 | `GET` | `/api/admin/appointments?date=&status=&department=&doctorId=&urgency=` | Захиалгууд |
 | `PATCH` | `/api/admin/appointments/:id` | `{ status, doctorNote }` |
 

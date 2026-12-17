@@ -53,7 +53,7 @@ export const GET = handler(async () => {
       at: a.createdAt.toISOString(),
       title: "Цаг ойртож байна",
       body: `${md(a.startsAt)} ${hm(a.startsAt)}, ${a.doctor.name} (${a.doctor.department.nameMn})`,
-      link: `/book/appointment/${a.id}`,
+      link: `/book/detail/${a.id}`,
     });
   }
   const nowIso = now.toISOString();

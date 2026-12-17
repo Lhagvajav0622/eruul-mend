@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
 import { getDb, schema } from "@/db";
 import { HttpError, handler, ok } from "@/lib/http";
+import { glucoseLevel } from "@/lib/glucose";
 
 const { users, appointments, assessments, medications, glucoseReadings } = schema;
 type Ctx = { params: Promise<{ id: string }> };
@@ -52,5 +53,11 @@ export const GET = handler(async (_req: Request, { params }: Ctx) => {
     }),
   ]);
 
-  return ok({ patient, visits, assessments: triage, medications: meds, glucose });
+  return ok({
+    patient,
+    visits,
+    assessments: triage,
+    medications: meds,
+    glucose: glucose.map((g) => ({ ...g, level: glucoseLevel(g.value) })),
+  });
 });
