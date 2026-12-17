@@ -19,11 +19,14 @@ const GATEWAY = "https://ai-gateway.vercel.sh/v1/chat/completions";
 const GEMINI = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 const ORDER: Urgency[] = ["SELF_CARE", "SOON", "TODAY", "EMERGENCY"];
 
+// Загвар заримдаа урт бичдэг: татгалзахын оронд тайрч авна
+const text = (max: number) => z.string().min(1).transform((v) => v.trim().slice(0, max));
+const list = (n: number) => z.array(text(240)).transform((v) => v.slice(0, n)).default([]);
 export const AiAdvice = z.object({
-  urgency: z.enum(["EMERGENCY", "TODAY", "SOON", "SELF_CARE"]),
-  summary: z.string().min(1).max(600),
-  advice: z.array(z.string().max(200)).max(5),
-  seeDoctorIf: z.array(z.string().max(200)).max(4),
+  urgency: z.preprocess((v) => (typeof v === "string" ? v.trim().toUpperCase().replace("-", "_") : v), z.enum(["EMERGENCY", "TODAY", "SOON", "SELF_CARE"])),
+  summary: text(800),
+  advice: list(5),
+  seeDoctorIf: list(4),
 });
 export type AiAdvice = z.infer<typeof AiAdvice>;
 
@@ -119,7 +122,10 @@ export async function aiAssess(answers: Answer[], rule: TriageResult, lang: "mn"
       return null;
     }
     const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-    return parseAdvice(data.choices?.[0]?.message?.content ?? "");
+    const content = data.choices?.[0]?.message?.content ?? "";
+    const advice = parseAdvice(content);
+    if (!advice) console.error("AI: хариуг уншиж чадсангүй", content.slice(0, 300));
+    return advice;
   } catch (e) {
     console.error("AI", e instanceof Error ? e.message : e);
     return null;
