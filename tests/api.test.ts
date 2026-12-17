@@ -49,6 +49,8 @@ const adminReports = await import("@/app/api/admin/reports/route");
 const history = await import("@/app/api/me/history/route");
 const notifications = await import("@/app/api/notifications/route");
 const chat = await import("@/app/api/triage/[id]/chat/route");
+const payment = await import("@/app/api/appointments/[id]/payment/route");
+const testPay = await import("@/app/api/appointments/[id]/payment/test-pay/route");
 
 const url = (p: string) => `http://localhost${p}`;
 const get = (p: string) => new Request(url(p));
@@ -152,7 +154,7 @@ describe("цаг захиалга", () => {
     const startsAt = s.data.slots[0].startsAt;
     const created = await json(await appts.POST(send("/api/appointments", "POST", { doctorId, startsAt, reason: "Толгой өвдөнө" })));
     expect(created.status).toBe(201);
-    expect(created.data.status).toBe("CONFIRMED");
+    expect(created.data.status).toBe("PENDING"); // төлбөр орох хүртэл цаг барина
 
     const dup = await json(await appts.POST(send("/api/appointments", "POST", { doctorId, startsAt })));
     expect(dup.status).toBe(409);
@@ -167,6 +169,17 @@ describe("цаг захиалга", () => {
     expect(cancelled.data.status).toBe("CANCELLED");
     const again = await json(await appts.POST(send("/api/appointments", "POST", { doctorId, startsAt })));
     expect(again.status).toBe(201); // цуцалсан цагийг дахин авч болно
+
+    // Төлбөр: нэхэмжлэл -> төлөгдөөгүй -> (тест) төлөх -> баталгаажсан
+    const inv = await json(await payment.POST(send("", "POST"), ctx(again.data.id)));
+    expect(inv.data.status).toBe("UNPAID");
+    expect(inv.data.amount).toBe(15000);
+    expect(inv.data.test).toBe(true);
+    expect((await json(await payment.GET(get(""), ctx(again.data.id)))).data.status).toBe("UNPAID");
+    await testPay.POST(send("", "POST"), ctx(again.data.id));
+    expect((await json(await payment.GET(get(""), ctx(again.data.id)))).data.status).toBe("PAID");
+    const confirmed = await json(await appt.GET(get(""), ctx(again.data.id)));
+    expect(confirmed.data.status).toBe("CONFIRMED");
   });
 });
 

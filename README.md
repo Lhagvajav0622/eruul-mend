@@ -33,6 +33,7 @@ npm run dev                 # http://localhost:3000
 | `AUTH_SECRET` | JWT нууц түлхүүр, 32+ тэмдэгт (`openssl rand -base64 32`) |
 | `GEMINI_API_KEY` | Байвал Gemini API-г ашиглана (туршилтад). Үнэгүй хувилбарт жинхэнэ өвчтөний мэдээлэл бүү илгээ |
 | `AI_MODEL` | Загвар (анхдагч Gemini: `gemini-3.1-flash-lite`, Gateway: `anthropic/claude-haiku-5.5`). Vercel дээр OIDC-оор нэвтэрнэ, бусад газар `AI_GATEWAY_API_KEY`. `AI_DISABLED=true` бол унтраана |
+| `PAYMENT_MODE` | `live` бол жинхэнэ QPay (`QPAY_USERNAME`, `QPAY_PASSWORD`, `QPAY_INVOICE_CODE`, sandbox-д `QPAY_BASE_URL`). Бусад үед туршилтын горим |
 | `OTP_DEV_MODE` | `true` бол OTP кодыг хариунд `devCode` болгож буцаана. Production-д `false` |
 
 ### Туршилтын хэрэглэгч (seed)
@@ -73,6 +74,9 @@ npm run dev                 # http://localhost:3000
 | `PATCH` | `/api/me` | `name, registerNo (УБ95031212), bloodType, allergies, locale (mn/en), textSize, highContrast, readAloud, speakForMe, reduceMotion, haptics, onboardingSeen` |
 | `GET` `POST` | `/api/me/family` | Гэр бүлийн гишүүд (тэдний өмнөөс цаг авна) |
 | `POST` | `/api/triage/:id/chat` | AI-тай чөлөөтэй ярилцаж, тодруулах асуулт асууна. Хангалттай бол дараагийн асуулт эсвэл дүн |
+| `POST` `GET` | `/api/appointments/:id/payment` | QPay нэхэмжлэл үүсгэх (QR, банкны апп) / төлөгдсөн эсэхийг шалгах |
+| `POST` | `/api/appointments/:id/payment/test-pay` | Зөвхөн туршилтын горимд төлөгдсөнд тооцох |
+| `GET` `POST` | `/api/payments/qpay/callback?appt=` | QPay-ийн мэдэгдэл (QPay-ээс дахин шалгаж баталгаажуулна) |
 | `GET` | `/api/me/history` | Өнгөрсөн үзлэг, AI үнэлгээ |
 | `GET` | `/api/notifications` | Ойрын цаг, эм уух цаг, цуцлагдсан цаг |
 

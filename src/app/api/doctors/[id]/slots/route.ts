@@ -2,6 +2,7 @@ import { and, eq, gte, lte, ne } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { HttpError, handler, ok } from "@/lib/http";
 import { freeSlots, ubDate } from "@/lib/slots";
+import { releaseExpiredHolds } from "@/lib/payments";
 
 const { doctors, appointments, scheduleBlocks } = schema;
 type Ctx = { params: Promise<{ id: string }> };
@@ -13,6 +14,7 @@ export const GET = handler(async (req: Request, { params }: Ctx) => {
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new HttpError(400, "INVALID_DATE", "date=YYYY-MM-DD");
 
   const db = getDb();
+  await releaseExpiredHolds();
   const [doctor] = await db.select().from(doctors).where(eq(doctors.id, id));
   if (!doctor) throw new HttpError(404, "NOT_FOUND");
 

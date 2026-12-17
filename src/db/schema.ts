@@ -175,6 +175,10 @@ export const appointments = pgTable(
       .unique()
       .references(() => assessments.id),
     paidAmount: integer("paid_amount").notNull().default(0),
+    /** QPay нэхэмжлэлийн дугаар (төлбөр хүлээж байх үед) */
+    invoiceId: text("invoice_id"),
+    /** Төлөгдөөгүй бол энэ хүртэл цагийг барина, дараа нь автоматаар цуцлагдана */
+    holdUntil: timestamp("hold_until", { withTimezone: true }),
     doctorNote: text("doctor_note"),
     cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
     createdAt: createdAt(),

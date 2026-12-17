@@ -3,6 +3,7 @@ import { and, asc, desc, eq, gte, lt, ne } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
 import { getDb, schema } from "@/db";
 import { HttpError, body, handler, isUniqueViolation, ok } from "@/lib/http";
+import { HOLD_MINUTES, releaseExpiredHolds } from "@/lib/payments";
 
 const { appointments, doctors, familyMembers } = schema;
 
@@ -60,6 +61,7 @@ export const POST = handler(async (req: Request) => {
     if (!fm) throw new HttpError(404, "FAMILY_MEMBER_NOT_FOUND");
   }
 
+  await releaseExpiredHolds();
   const endsAt = new Date(
     data.startsAt.getTime() + doctor.slotMinutes * 60_000,
   );
@@ -70,8 +72,10 @@ export const POST = handler(async (req: Request) => {
         ...data,
         endsAt,
         patientId: s.userId,
-        status: "CONFIRMED",
-        paidAmount: doctor.fee,
+        // Төлбөртэй бол төлбөр орох хүртэл цагийг барина (PENDING), үнэгүй бол шууд баталгаажна
+        status: doctor.fee > 0 ? "PENDING" : "CONFIRMED",
+        paidAmount: 0,
+        holdUntil: doctor.fee > 0 ? new Date(Date.now() + HOLD_MINUTES * 60_000) : null,
       })
       .returning();
     return ok(appt, 201);
