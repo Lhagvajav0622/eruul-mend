@@ -149,6 +149,8 @@ export const assessments = pgTable("assessments", {
   urgency: urgency("urgency"),
   specialty: text("specialty"),
   reasons: text("reasons").array().notNull().default(sql`'{}'::text[]`),
+  /** AI-н тайлбар, зөвлөгөө (summary, advice, seeDoctorIf). AI ажиллаагүй бол null */
+  ai: jsonb("ai"),
   completedAt: timestamp("completed_at", { withTimezone: true }),
   followUpAt: timestamp("follow_up_at", { withTimezone: true }),
   createdAt: createdAt(),

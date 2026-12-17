@@ -31,6 +31,7 @@ npm run dev                 # http://localhost:3000
 | `DATABASE_URL` | Neon → Connection details → **Pooled** connection string |
 | `DIRECT_URL` | Neon → **Direct** connection (migration-д). Хоосон бол `DATABASE_URL` ашиглана |
 | `AUTH_SECRET` | JWT нууц түлхүүр, 32+ тэмдэгт (`openssl rand -base64 32`) |
+| `AI_MODEL` | AI Gateway-ийн загвар (анхдагч `anthropic/claude-haiku-5.5`). Vercel дээр OIDC-оор нэвтэрнэ, бусад газар `AI_GATEWAY_API_KEY`. `AI_DISABLED=true` бол унтраана |
 | `OTP_DEV_MODE` | `true` бол OTP кодыг хариунд `devCode` болгож буцаана. Production-д `false` |
 
 ### Туршилтын хэрэглэгч (seed)

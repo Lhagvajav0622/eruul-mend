@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "0.10.4",
+    "@vercel/oidc": "^6.0.3",
     "drizzle-orm": "0.38.3",
     "jose": "5.9.6",
     "next": "15.5.31",

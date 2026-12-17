@@ -4,6 +4,8 @@ import { getSession } from "@/lib/auth";
 import { getDb, schema } from "@/db";
 import { HttpError, body, handler, ok } from "@/lib/http";
 import { QUESTIONS, evaluate, nextQuestion, progress, type Answer } from "@/lib/triage";
+import { aiAssess, mergeUrgency } from "@/lib/ai";
+import { localeFrom } from "@/lib/i18n";
 
 const { assessments } = schema;
 type Ctx = { params: Promise<{ id: string }> };
@@ -46,11 +48,20 @@ export const POST = handler(async (req: Request, { params }: Ctx) => {
     return ok({ question: next, progress: prog });
   }
 
-  const result = evaluate(answers);
+  const rule = evaluate(answers);
+  // Яаралтай бол AI хүлээхгүй, шууд 103. Бусад үед AI тайлбар нэмж, шаардлагатай бол түвшинг өсгөнө.
+  const ai = rule.urgency === "EMERGENCY" ? null : await aiAssess(answers, rule, localeFrom(req));
+  const urgency = mergeUrgency(rule.urgency, ai?.urgency);
+  const result = {
+    ...rule,
+    urgency,
+    specialty: urgency === "EMERGENCY" ? "emergency" : rule.specialty,
+    reasons: urgency !== rule.urgency ? [...rule.reasons, "ai:raised"] : rule.reasons,
+  };
   const followUpAt = result.urgency === "SELF_CARE" || result.urgency === "SOON" ? new Date(Date.now() + 3 * 86_400_000) : null;
   await db
     .update(assessments)
-    .set({ answers, ...result, completedAt: new Date(), followUpAt, userId: s?.userId ?? a.userId })
+    .set({ answers, ...result, ai, completedAt: new Date(), followUpAt, userId: s?.userId ?? a.userId })
     .where(eq(assessments.id, id));
-  return ok({ result, progress: prog, disclaimer: "Энэ нь онош биш. Эмчийн зөвлөгөөг орлохгүй." });
+  return ok({ result: { ...result, ai }, progress: prog, disclaimer: "Энэ нь онош биш. Эмчийн зөвлөгөөг орлохгүй." });
 });
