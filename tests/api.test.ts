@@ -48,6 +48,7 @@ const adminPatient = await import("@/app/api/admin/patients/[id]/route");
 const adminReports = await import("@/app/api/admin/reports/route");
 const history = await import("@/app/api/me/history/route");
 const notifications = await import("@/app/api/notifications/route");
+const chat = await import("@/app/api/triage/[id]/chat/route");
 
 const url = (p: string) => `http://localhost${p}`;
 const get = (p: string) => new Request(url(p));
@@ -236,6 +237,20 @@ describe("админ", () => {
     const r = await json(await adminReports.GET(get("/api/admin/reports?days=30")));
     expect(r.status).toBe(200);
     expect(r.data).toHaveProperty("byDepartment");
+  });
+});
+
+describe("AI чат", () => {
+  it("AI байхгүй үед эхний мессежийг шинж тэмдэг гэж аваад асуулт руу шилжинэ", async () => {
+    jar.clear();
+    authHeader = null;
+    const start = await json(await triage.POST());
+    const r = await json(
+      await chat.POST(send(`/api/triage/${start.data.id}/chat`, "POST", { messages: [{ role: "user", content: "Толгой өвдөж байна" }], guestToken: start.data.guestToken }), ctx(start.data.id)),
+    );
+    expect(r.status).toBe(200);
+    expect(r.data.mode).toBe("fallback");
+    expect(r.data.question.id).toBe("red_flags");
   });
 });
 

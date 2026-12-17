@@ -72,6 +72,7 @@ npm run dev                 # http://localhost:3000
 | `GET` | `/api/me` | Профайл, хүртээмж, гэр бүл |
 | `PATCH` | `/api/me` | `name, registerNo (УБ95031212), bloodType, allergies, locale (mn/en), textSize, highContrast, readAloud, speakForMe, reduceMotion, haptics, onboardingSeen` |
 | `GET` `POST` | `/api/me/family` | Гэр бүлийн гишүүд (тэдний өмнөөс цаг авна) |
+| `POST` | `/api/triage/:id/chat` | AI-тай чөлөөтэй ярилцаж, тодруулах асуулт асууна. Хангалттай бол дараагийн асуулт эсвэл дүн |
 | `GET` | `/api/me/history` | Өнгөрсөн үзлэг, AI үнэлгээ |
 | `GET` | `/api/notifications` | Ойрын цаг, эм уух цаг, цуцлагдсан цаг |
 

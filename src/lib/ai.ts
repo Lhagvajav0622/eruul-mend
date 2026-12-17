@@ -94,27 +94,18 @@ export function mergeUrgency(rule: Urgency, ai: Urgency | undefined): Urgency {
   return ORDER.indexOf(ai) > ORDER.indexOf(rule) ? ai : rule;
 }
 
-export async function aiAssess(answers: Answer[], rule: TriageResult, lang: "mn" | "en" = "mn"): Promise<AiAdvice | null> {
+type Msg = { role: "system" | "user" | "assistant"; content: string };
+
+/** Загварыг дуудаж текст хариуг буцаана. Ажиллахгүй бол null */
+export async function callModel(messages: Msg[]): Promise<string | null> {
   if (process.env.AI_DISABLED === "true") return null;
   const p = await provider();
   if (!p) return null;
-
-  const user = `${describe(answers, lang)}\n\nДүрмийн системийн үнэлгээ: ${rule.urgency}, чиглэл: ${rule.specialty}.${
-    lang === "en" ? "\nAnswer in English." : "\nМонгол хэлээр хариул."
-  }`;
   try {
     const res = await fetch(p.url, {
       method: "POST",
       headers: { authorization: `Bearer ${p.token}`, "content-type": "application/json" },
-      body: JSON.stringify({
-        model: p.model,
-        max_tokens: 2000,
-        ...p.extra,
-        messages: [
-          { role: "system", content: SYSTEM },
-          { role: "user", content: user },
-        ],
-      }),
+      body: JSON.stringify({ model: p.model, max_tokens: 2000, ...p.extra, messages }),
       signal: AbortSignal.timeout(25_000),
     });
     if (!res.ok) {
@@ -122,12 +113,23 @@ export async function aiAssess(answers: Answer[], rule: TriageResult, lang: "mn"
       return null;
     }
     const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-    const content = data.choices?.[0]?.message?.content ?? "";
-    const advice = parseAdvice(content);
-    if (!advice) console.error("AI: хариуг уншиж чадсангүй", content.slice(0, 300));
-    return advice;
+    return data.choices?.[0]?.message?.content ?? null;
   } catch (e) {
     console.error("AI", e instanceof Error ? e.message : e);
     return null;
   }
+}
+
+export async function aiAssess(answers: Answer[], rule: TriageResult, lang: "mn" | "en" = "mn"): Promise<AiAdvice | null> {
+  const user = `${describe(answers, lang)}\n\nДүрмийн системийн үнэлгээ: ${rule.urgency}, чиглэл: ${rule.specialty}.${
+    lang === "en" ? "\nAnswer in English." : "\nМонгол хэлээр хариул."
+  }`;
+  const content = await callModel([
+    { role: "system", content: SYSTEM },
+    { role: "user", content: user },
+  ]);
+  if (content === null) return null;
+  const advice = parseAdvice(content);
+  if (!advice) console.error("AI: хариуг уншиж чадсангүй", content.slice(0, 300));
+  return advice;
 }

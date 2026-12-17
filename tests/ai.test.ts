@@ -15,3 +15,25 @@ describe("AI", () => {
     expect(parseAdvice('{"urgency":"MAYBE","summary":"x","advice":[],"seeDoctorIf":[]}')).toBeNull();
   });
 });
+
+import { parseChat } from "@/lib/ai-chat";
+
+describe("AI чат", () => {
+  it("ярианаас хүчинтэй утгуудыг л авна", () => {
+    const t = parseChat(
+      '{"reply":"Хэр удаж байна вэ?","ready":true,"emergency":false,"known":{"symptom":"толгой өвдөнө","red_flags":["none"],"location":"head","pain":"7","duration":"forever","fever":"high","age_group":null}}',
+      "толгой",
+    );
+    expect(t?.ready).toBe(true);
+    const ids = Object.fromEntries(t!.answers.map((a) => [a.questionId, a.value]));
+    expect(ids.location).toBe("head");
+    expect(ids.pain).toBe(7);
+    expect(ids.fever).toBe("high");
+    expect(ids.duration).toBeUndefined();
+    expect(ids.red_flags).toEqual(["none"]);
+  });
+
+  it("буруу JSON бол null", () => {
+    expect(parseChat("сайн уу", "x")).toBeNull();
+  });
+});

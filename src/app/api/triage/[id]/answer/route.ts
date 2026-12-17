@@ -3,8 +3,8 @@ import { eq } from "drizzle-orm";
 import { getSession } from "@/lib/auth";
 import { getDb, schema } from "@/db";
 import { HttpError, body, handler, ok } from "@/lib/http";
-import { QUESTIONS, evaluate, nextQuestion, progress, type Answer } from "@/lib/triage";
-import { aiAssess, mergeUrgency } from "@/lib/ai";
+import { QUESTIONS, nextQuestion, progress, type Answer } from "@/lib/triage";
+import { DISCLAIMER, finishAssessment } from "@/lib/triage-finish";
 import { localeFrom } from "@/lib/i18n";
 
 const { assessments } = schema;
@@ -48,20 +48,6 @@ export const POST = handler(async (req: Request, { params }: Ctx) => {
     return ok({ question: next, progress: prog });
   }
 
-  const rule = evaluate(answers);
-  // Яаралтай бол AI хүлээхгүй, шууд 103. Бусад үед AI тайлбар нэмж, шаардлагатай бол түвшинг өсгөнө.
-  const ai = rule.urgency === "EMERGENCY" ? null : await aiAssess(answers, rule, localeFrom(req));
-  const urgency = mergeUrgency(rule.urgency, ai?.urgency);
-  const result = {
-    ...rule,
-    urgency,
-    specialty: urgency === "EMERGENCY" ? "emergency" : rule.specialty,
-    reasons: urgency !== rule.urgency ? [...rule.reasons, "ai:raised"] : rule.reasons,
-  };
-  const followUpAt = result.urgency === "SELF_CARE" || result.urgency === "SOON" ? new Date(Date.now() + 3 * 86_400_000) : null;
-  await db
-    .update(assessments)
-    .set({ answers, ...result, ai, completedAt: new Date(), followUpAt, userId: s?.userId ?? a.userId })
-    .where(eq(assessments.id, id));
-  return ok({ result: { ...result, ai }, progress: prog, disclaimer: "Энэ нь онош биш. Эмчийн зөвлөгөөг орлохгүй." });
+  const result = await finishAssessment({ id, answers, userId: s?.userId ?? a.userId, lang: localeFrom(req) });
+  return ok({ result, progress: prog, disclaimer: DISCLAIMER });
 });
