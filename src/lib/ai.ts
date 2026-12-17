@@ -58,7 +58,7 @@ async function provider(): Promise<Provider | null> {
       url: GEMINI,
       token: process.env.GEMINI_API_KEY,
       model: process.env.AI_MODEL || "gemini-3.8-flash",
-      extra: { reasoning_effort: "low" },
+      extra: { reasoning_effort: "minimal" },
     };
   }
   let token = process.env.AI_GATEWAY_API_KEY ?? null;
@@ -112,7 +112,7 @@ export async function aiAssess(answers: Answer[], rule: TriageResult, lang: "mn"
           { role: "user", content: user },
         ],
       }),
-      signal: AbortSignal.timeout(15_000),
+      signal: AbortSignal.timeout(25_000),
     });
     if (!res.ok) {
       console.error("AI", p.url.includes("google") ? "gemini" : "gateway", res.status, (await res.text()).slice(0, 300));
