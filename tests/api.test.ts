@@ -54,6 +54,13 @@ const testPay = await import("@/app/api/appointments/[id]/payment/test-pay/route
 const ics = await import("@/app/api/appointments/[id]/ics/route");
 const packages = await import("@/app/api/packages/route");
 const claim = await import("@/app/api/triage/[id]/claim/route");
+const adminDoctors = await import("@/app/api/admin/doctors/route");
+const adminDoctor = await import("@/app/api/admin/doctors/[id]/route");
+const adminSchedule = await import("@/app/api/admin/schedule/route");
+const blocks = await import("@/app/api/admin/schedule-blocks/route");
+const block = await import("@/app/api/admin/schedule-blocks/[id]/route");
+const adminAppt = await import("@/app/api/admin/appointments/[id]/route");
+const staff = await import("@/app/api/admin/staff/route");
 
 const url = (p: string) => `http://localhost${p}`;
 const get = (p: string) => new Request(url(p));
@@ -269,6 +276,50 @@ describe("админ", () => {
     const r = await json(await adminReports.GET(get("/api/admin/reports?days=30")));
     expect(r.status).toBe(200);
     expect(r.data).toHaveProperty("byDepartment");
+  });
+});
+
+describe("эмнэлгийн удирдлага", () => {
+  it("эмч нэмэх, нуух, хуваарь, цаг хаах, ресепшнээр цаг авах, шилжүүлэх, ажилтан", async () => {
+    await login(ADMIN_PHONE);
+    const list = await json(await adminDoctors.GET());
+    expect(list.data.departments.length).toBeGreaterThan(0);
+    const created = await json(
+      await adminDoctors.POST(
+        send("", "POST", { name: "Др. Тест", departmentSlug: "internal", room: "201", fee: 20000, slotMinutes: 30, workDays: [1, 2, 3, 4, 5, 6, 7], workStart: "09:00", workEnd: "12:00", visibleInApp: true }),
+      ),
+    );
+    expect(created.status).toBe(201);
+    const id = created.data.id;
+    const hidden = await json(await adminDoctor.PATCH(send("", "PATCH", { visibleInApp: false }), ctx(id)));
+    expect(hidden.data.visibleInApp).toBe(false);
+
+    const day = nextWeekday();
+    const week = await json(await adminSchedule.GET(get(`/x?doctorId=${id}&from=${day}`)));
+    expect(week.data.days.length).toBe(7);
+    const d = week.data.days.find((x: { date: string }) => x.date === day);
+    expect(d.slots.length).toBe(6); // 09-12, 30 мин
+
+    const b = await json(await blocks.POST(send("", "POST", { doctorId: id, date: day, from: "09:00", to: "10:00", reason: "Сургалт" })));
+    expect(b.status).toBe(201);
+    const week2 = await json(await adminSchedule.GET(get(`/x?doctorId=${id}&from=${day}`)));
+    const d2 = week2.data.days.find((x: { date: string }) => x.date === day);
+    expect(d2.slots.filter((x: { state: string }) => x.state === "blocked").length).toBe(2);
+    expect((await block.DELETE(get(""), ctx(b.data.id))).status).toBe(200);
+
+    const walk = await json(await adminAppts.POST(send("", "POST", { phone: "95001122", name: "Шинэ Өвчтөн", doctorId: id, date: day, time: "10:00" })));
+    expect(walk.status).toBe(201);
+    expect(walk.data.status).toBe("CONFIRMED");
+    const dup = await json(await adminAppts.POST(send("", "POST", { phone: "95001123", doctorId: id, date: day, time: "10:00" })));
+    expect(dup.status).toBe(409);
+    const moved = await json(await adminAppt.PATCH(send("", "PATCH", { startsAt: `${day}T11:00:00+08:00` }), ctx(walk.data.id)));
+    expect(moved.status).toBe(200);
+    expect(new Date(moved.data.endsAt).getTime() - new Date(moved.data.startsAt).getTime()).toBe(30 * 60_000);
+
+    const st = await json(await staff.POST(send("", "POST", { phone: "88990011", name: "Ресепшн", role: "ADMIN" })));
+    expect(st.status).toBe(201);
+    const all = await json(await staff.GET());
+    expect(all.data.some((x: { phone: string }) => x.phone === "+97688990011")).toBe(true);
   });
 });
 

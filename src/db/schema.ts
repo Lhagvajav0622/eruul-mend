@@ -128,6 +128,8 @@ export const doctors = pgTable("doctors", {
   workEnd: text("work_end").notNull().default("17:00"),
   visibleInApp: boolean("visible_in_app").notNull().default(true),
   rating: real("rating").notNull().default(0),
+  /** Танилцуулга (апп-д харагдана) */
+  bio: text("bio"),
 });
 
 export const scheduleBlocks = pgTable("schedule_blocks", {

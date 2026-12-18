@@ -118,6 +118,12 @@ npm run dev                 # http://localhost:3000
 | | | |
 |---|---|---|
 | `GET` | `/api/admin/stats?date=` | Өдрийн KPI |
+| `GET` `POST` | `/api/admin/doctors` | Эмч нар (нуусныг ч), эмч нэмэх |
+| `PATCH` | `/api/admin/doctors/:id` | Эмч засах, апп-д харагдах эсэх |
+| `GET` | `/api/admin/schedule?doctorId=&from=` | 7 хоногийн хуваарь (сул, захиалгатай, хаасан) |
+| `POST` `DELETE` | `/api/admin/schedule-blocks[/:id]` | Цаг хаах, буцааж нээх |
+| `POST` | `/api/admin/appointments` | Ресепшнээс цаг авах (утасны дугаараар) |
+| `GET` `POST` `DELETE` | `/api/admin/staff[/:id]` | Ажилтан, эрх |
 | `GET` | `/api/admin/patients?q=&days=` | Өвчтөнүүд, сүүлийн ба дараагийн үзлэг |
 | `GET` | `/api/admin/patients/:id` | Өвчтөний профайл: үзлэг, AI үнэлгээ, эм, сахар |
 | `GET` | `/api/admin/reports?days=30` | Тайлан: өдрөөр, тасгаар, төлөвөөр |

@@ -2,10 +2,12 @@ import { z } from "zod";
 import { and, asc, eq, gte, inArray, lte } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
 import { getDb, schema } from "@/db";
-import { handler, ok } from "@/lib/http";
+import { HttpError, body, handler, isUniqueViolation, ok } from "@/lib/http";
+import { normalizePhone } from "@/lib/auth";
+import { WalkInInput } from "@/lib/admin-schemas";
 import { ubDate } from "@/lib/slots";
 
-const { appointments, assessments, departments, doctors } = schema;
+const { appointments, assessments, departments, doctors, users } = schema;
 
 const Query = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
@@ -57,4 +59,43 @@ export const GET = handler(async (req: Request) => {
     limit: 200,
   });
   return ok(rows);
+});
+
+/**
+ * POST /api/admin/appointments — ресепшн утсаар/биеэр ирсэн өвчтөнд цаг авна.
+ * Утасны дугаараар хэрэглэгчийг олж, байхгүй бол үүсгэнэ. Төлбөрийг эмнэлэг дээр авна.
+ */
+export const POST = handler(async (req: Request) => {
+  await requireUser("ADMIN", "DOCTOR");
+  const data = await body(req, WalkInInput);
+  const db = getDb();
+  const phone = normalizePhone(data.phone);
+  const [doctor] = await db.select().from(doctors).where(eq(doctors.id, data.doctorId));
+  if (!doctor) throw new HttpError(404, "DOCTOR_NOT_FOUND");
+  const startsAt = ubDate(data.date, data.time);
+  if (startsAt <= new Date()) throw new HttpError(400, "PAST_TIME", "Өнгөрсөн цаг сонгох боломжгүй");
+  const [patient] = await db
+    .insert(users)
+    .values({ phone, name: data.name || null })
+    .onConflictDoUpdate({ target: users.phone, set: { phone } })
+    .returning({ id: users.id, name: users.name });
+  if (data.name && !patient.name) await db.update(users).set({ name: data.name }).where(eq(users.id, patient.id));
+  try {
+    const [row] = await db
+      .insert(appointments)
+      .values({
+        patientId: patient.id,
+        doctorId: doctor.id,
+        startsAt,
+        endsAt: new Date(startsAt.getTime() + doctor.slotMinutes * 60_000),
+        reason: data.reason || null,
+        status: "CONFIRMED",
+        price: doctor.fee,
+      })
+      .returning();
+    return ok(row, 201);
+  } catch (e) {
+    if (isUniqueViolation(e)) throw new HttpError(409, "SLOT_TAKEN", "Энэ цаг захиалагдсан байна");
+    throw e;
+  }
 });
