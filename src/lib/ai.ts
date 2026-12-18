@@ -72,7 +72,10 @@ async function provider(): Promise<Provider | null> {
       return null;
     }
   }
-  return { url: GATEWAY, token, model: process.env.AI_MODEL || "anthropic/claude-haiku-5.5", extra: { temperature: 0.2 } };
+  // Gateway-д анхдагч загвар байхгүй: AI_MODEL-ийг заавал тохируулна
+  const model = process.env.AI_MODEL;
+  if (!model) return null;
+  return { url: GATEWAY, token, model, extra: { temperature: 0.2 } };
 }
 
 /** JSON-ийг текстээс салгаж авна (загвар ```json ... ``` гэж ороож болно) */

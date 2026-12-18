@@ -7,7 +7,7 @@ import { markPaid, paymentMode } from "@/lib/payments";
 const { appointments, doctors } = schema;
 type Ctx = { params: Promise<{ id: string }> };
 
-/** POST /api/appointments/:id/payment/test-pay — зөвхөн туршилтын горимд: төлөгдсөнд тооцно */
+/** POST /api/appointments/:id/payment/test-pay - зөвхөн туршилтын горимд: төлөгдсөнд тооцно */
 export const POST = handler(async (_req: Request, { params }: Ctx) => {
   if (paymentMode() !== "test") throw new HttpError(404, "NOT_FOUND");
   const s = await requireUser();

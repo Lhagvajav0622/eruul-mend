@@ -7,7 +7,7 @@ import { HttpError, body, handler, ok } from "@/lib/http";
 const { assessments } = schema;
 type Ctx = { params: Promise<{ id: string }> };
 
-/** POST /api/triage/:id/claim — зочноор хийсэн үнэлгээг нэвтэрсэн хэрэглэгчид холбоно (2.11) */
+/** POST /api/triage/:id/claim - зочноор хийсэн үнэлгээг нэвтэрсэн хэрэглэгчид холбоно (2.11) */
 export const POST = handler(async (req: Request, { params }: Ctx) => {
   const s = await requireUser();
   const { guestToken } = await body(req, z.object({ guestToken: z.string().min(10) }));

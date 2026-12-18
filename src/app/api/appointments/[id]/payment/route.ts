@@ -20,7 +20,7 @@ async function load(id: string, userId: string) {
 const expired = (a: { holdUntil: Date | null }) => Boolean(a.holdUntil && a.holdUntil < new Date());
 
 /**
- * POST /api/appointments/:id/payment — 3.10 QPay нэхэмжлэл үүсгэх (байвал дахин ашиглана).
+ * POST /api/appointments/:id/payment - 3.10 QPay нэхэмжлэл үүсгэх (байвал дахин ашиглана).
  * Буцаах: { status, amount, expiresAt, test, qrImage?, qrText?, links[] }
  */
 export const POST = handler(async (_req: Request, { params }: Ctx) => {
@@ -60,7 +60,7 @@ export const POST = handler(async (_req: Request, { params }: Ctx) => {
   });
 });
 
-/** GET /api/appointments/:id/payment — төлөгдсөн эсэхийг QPay-ээс шалгана. { status: UNPAID | PAID | EXPIRED } */
+/** GET /api/appointments/:id/payment - төлөгдсөн эсэхийг QPay-ээс шалгана. { status: UNPAID | PAID | EXPIRED } */
 export const GET = handler(async (_req: Request, { params }: Ctx) => {
   const s = await requireUser();
   const id = (await params).id;

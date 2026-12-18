@@ -1,12 +1,12 @@
-# Эрүүл мэнд — Backend
+# Эрүүл мэнд - Backend
 
 AI-аар анхан шатны зөвлөгөө өгөх, эмнэлгийн цаг захиалах, эм болон цусан дахь сахарын бүртгэл хөтлөх апп-ын backend.
-Харааны бэрхшээлтэй хэрэглэгчид зориулсан (үсгийн хэмжээ, өндөр ялгарал, дуугаар уншуулах, «миний өмнөөс ярих»).
+Харааны бэрхшээлтэй хэрэглэгчид зориулсан (үсгийн хэмжээ, өндөр ялгарал, дуугаар уншуулах, "миний өмнөөс ярих").
 
 | | |
 |---|---|
 | Framework | Next.js 15 (App Router, Route Handlers) |
-| Өгөгдлийн сан | PostgreSQL — [Neon](https://neon.tech) |
+| Өгөгдлийн сан | PostgreSQL - [Neon](https://neon.tech) |
 | ORM | Drizzle ORM + drizzle-kit (migration) |
 | Нэвтрэлт | Утасны дугаар + 6 оронтой OTP → JWT (cookie эсвэл `Authorization: Bearer`) |
 | Шалгалт | Zod |
@@ -32,7 +32,7 @@ npm run dev                 # http://localhost:3000
 | `DIRECT_URL` | Neon → **Direct** connection (migration-д). Хоосон бол `DATABASE_URL` ашиглана |
 | `AUTH_SECRET` | JWT нууц түлхүүр, 32+ тэмдэгт (`openssl rand -base64 32`) |
 | `GEMINI_API_KEY` | Байвал Gemini API-г ашиглана (туршилтад). Үнэгүй хувилбарт жинхэнэ өвчтөний мэдээлэл бүү илгээ |
-| `AI_MODEL` | Загвар (анхдагч Gemini: `gemini-3.1-flash-lite`, Gateway: `anthropic/claude-haiku-5.5`). Vercel дээр OIDC-оор нэвтэрнэ, бусад газар `AI_GATEWAY_API_KEY`. `AI_DISABLED=true` бол унтраана |
+| `AI_MODEL` | Загвар (Gemini-д анхдагч `gemini-3.1-flash-lite`, Gateway ашиглах бол заавал тохируулна). Vercel дээр OIDC-оор нэвтэрнэ, бусад газар `AI_GATEWAY_API_KEY`. `AI_DISABLED=true` бол унтраана |
 | `PAYMENT_MODE` | `live` бол жинхэнэ QPay (`QPAY_USERNAME`, `QPAY_PASSWORD`, `QPAY_INVOICE_CODE`, sandbox-д `QPAY_BASE_URL`). Бусад үед туршилтын горим |
 | `OTP_DEV_MODE` | `true` бол OTP кодыг хариунд `devCode` болгож буцаана. Production-д `false` |
 
@@ -40,8 +40,8 @@ npm run dev                 # http://localhost:3000
 
 | Утас | Эрх |
 |---|---|
-| `88112233` | Өвчтөн — Бат Сараа (эм, сахарын бүртгэлтэй) |
-| `99119911` | Админ — эмнэлгийн самбар |
+| `88112233` | Өвчтөн - Бат Сараа (эм, сахарын бүртгэлтэй) |
+| `99119911` | Админ - эмнэлгийн самбар |
 
 ## Скриптүүд
 
@@ -63,7 +63,7 @@ npm run dev                 # http://localhost:3000
 ### Нэвтрэх
 | | | |
 |---|---|---|
-| `POST` | `/api/auth/otp/request` | `{ phone }` — код илгээх (1 минутад 1 удаа) |
+| `POST` | `/api/auth/otp/request` | `{ phone }` - код илгээх (1 минутад 1 удаа) |
 | `POST` | `/api/auth/otp/verify` | `{ phone, code }` → `{ user, token, isNew }` + session cookie. 3 удаа буруу бол түгжинэ |
 | `POST` | `/api/auth/logout` | |
 

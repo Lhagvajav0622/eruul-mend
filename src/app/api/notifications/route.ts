@@ -15,7 +15,7 @@ const md = (d: Date) => {
 };
 
 /**
- * GET /api/notifications — 1.x Мэдэгдэл.
+ * GET /api/notifications - 1.x Мэдэгдэл.
  * Тусдаа хүснэгт хадгалахгүй: ойрын цаг, өнөөдрийн эм, цуцлагдсан цагаас үүсгэнэ.
  */
 export const GET = handler(async () => {

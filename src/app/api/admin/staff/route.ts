@@ -6,7 +6,7 @@ import { StaffInput } from "@/lib/admin-schemas";
 
 const { users } = schema;
 
-/** GET /api/admin/staff — A12 Ажилтан ба эрх (админ, эмч) */
+/** GET /api/admin/staff - A12 Ажилтан ба эрх (админ, эмч) */
 export const GET = handler(async () => {
   await requireUser("ADMIN");
   return ok(
@@ -19,7 +19,7 @@ export const GET = handler(async () => {
 });
 
 /**
- * POST /api/admin/staff — ажилтан урих: утасны дугаараар эрх олгоно.
+ * POST /api/admin/staff - ажилтан урих: утасны дугаараар эрх олгоно.
  * Тэр хүн ердийн OTP-оор самбарт нэвтэрнэ.
  */
 export const POST = handler(async (req: Request) => {

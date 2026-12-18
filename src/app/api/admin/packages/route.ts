@@ -6,13 +6,13 @@ import { listPackages, toRow } from "@/lib/packages";
 
 const { packages } = schema;
 
-/** GET /api/admin/packages — бүх багц (идэвхгүйг ч) */
+/** GET /api/admin/packages - бүх багц (идэвхгүйг ч) */
 export const GET = handler(async () => {
   await requireUser("ADMIN", "DOCTOR");
   return ok(await listPackages(true));
 });
 
-/** POST /api/admin/packages — багц нэмэх */
+/** POST /api/admin/packages - багц нэмэх */
 export const POST = handler(async (req: Request) => {
   await requireUser("ADMIN");
   const data = await body(req, PackageInput);

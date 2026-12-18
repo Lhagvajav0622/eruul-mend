@@ -21,7 +21,7 @@ const Create = z.object({
   note: z.string().optional(),
 });
 
-/** POST /api/me/family — гэр бүлийн гишүүн нэмэх (тэдний өмнөөс цаг авна) */
+/** POST /api/me/family - гэр бүлийн гишүүн нэмэх (тэдний өмнөөс цаг авна) */
 export const POST = handler(async (req: Request) => {
   const s = await requireUser();
   const data = await body(req, Create);

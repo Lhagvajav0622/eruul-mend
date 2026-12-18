@@ -6,7 +6,7 @@ import { HttpError, body, handler, isUniqueViolation, ok } from "@/lib/http";
 
 const { users, familyMembers } = schema;
 
-/** GET /api/me — профайл + хүртээмжийн тохиргоо + гэр бүл */
+/** GET /api/me - профайл + хүртээмжийн тохиргоо + гэр бүл */
 export const GET = handler(async () => {
   const s = await requireUser();
   const db = getDb();
@@ -39,7 +39,7 @@ const Patch = z
   })
   .partial();
 
-/** PATCH /api/me — профайл, хэл, хүртээмж шинэчлэх */
+/** PATCH /api/me - профайл, хэл, хүртээмж шинэчлэх */
 export const PATCH = handler(async (req: Request) => {
   const s = await requireUser();
   const { onboardingSeen, email, ...data } = await body(req, Patch);

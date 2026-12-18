@@ -6,7 +6,7 @@ import { markPaid, provider } from "@/lib/payments";
 const { appointments, doctors } = schema;
 
 /**
- * GET/POST /api/payments/qpay/callback?appt=... — QPay төлбөр орсныг мэдэгдэнэ.
+ * GET/POST /api/payments/qpay/callback?appt=... - QPay төлбөр орсныг мэдэгдэнэ.
  * Callback-д итгэхгүй: QPay-ээс өөрөөс нь дахин шалгаж баталгаажуулна.
  */
 async function handle(req: Request) {

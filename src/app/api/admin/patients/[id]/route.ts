@@ -7,7 +7,7 @@ import { glucoseLevel } from "@/lib/glucose";
 const { users, appointments, assessments, medications, glucoseReadings } = schema;
 type Ctx = { params: Promise<{ id: string }> };
 
-/** GET /api/admin/patients/:id — A9 Өвчтөний профайл: үзлэгүүд, AI үнэлгээ, эм, сахар */
+/** GET /api/admin/patients/:id - A9 Өвчтөний профайл: үзлэгүүд, AI үнэлгээ, эм, сахар */
 export const GET = handler(async (_req: Request, { params }: Ctx) => {
   await requireUser("ADMIN", "DOCTOR");
   const id = (await params).id;

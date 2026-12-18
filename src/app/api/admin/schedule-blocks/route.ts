@@ -6,7 +6,7 @@ import { ubDate } from "@/lib/slots";
 
 const { scheduleBlocks } = schema;
 
-/** POST /api/admin/schedule-blocks — "Цаг хаах" (сургалт, чөлөө). Энэ хугацаанд апп-д сул цаг харагдахгүй */
+/** POST /api/admin/schedule-blocks - "Цаг хаах" (сургалт, чөлөө). Энэ хугацаанд апп-д сул цаг харагдахгүй */
 export const POST = handler(async (req: Request) => {
   await requireUser("ADMIN", "DOCTOR");
   const b = await body(req, BlockInput);

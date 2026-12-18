@@ -7,7 +7,7 @@ import { nextQuestion, progress } from "@/lib/triage";
 const { assessments } = schema;
 
 /**
- * POST /api/triage — шинэ үнэлгээ эхлүүлэх.
+ * POST /api/triage - шинэ үнэлгээ эхлүүлэх.
  * Нэвтрээгүй хэрэглэгчид guestToken өгнө (дараа нь нэвтэрвэл холбогдоно).
  */
 export const POST = handler(async () => {
@@ -17,7 +17,7 @@ export const POST = handler(async () => {
   return ok({ id: a.id, guestToken, question: nextQuestion([]), progress: progress([]) }, 201);
 });
 
-/** GET /api/triage — миний өмнөх үнэлгээнүүд */
+/** GET /api/triage - миний өмнөх үнэлгээнүүд */
 export const GET = handler(async () => {
   const s = await getSession();
   if (!s) return ok([]);

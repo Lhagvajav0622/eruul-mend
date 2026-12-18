@@ -17,7 +17,7 @@ const Schema = z.object({
 });
 
 /**
- * POST /api/triage/:id/answer — хариулт өгөх.
+ * POST /api/triage/:id/answer - хариулт өгөх.
  * Буцаах: дараагийн асуулт + progress (Асуулт 3/7), эсвэл эцсийн дүн.
  */
 export const POST = handler(async (req: Request, { params }: Ctx) => {

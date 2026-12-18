@@ -7,7 +7,7 @@ import { MedInput } from "@/lib/schemas";
 const { medications, users } = schema;
 type Ctx = { params: Promise<{ id: string }> };
 
-/** POST /api/admin/patients/:id/medications — эмч жор бичнэ, өвчтөний апп-д эмийн сануулга болно (A10) */
+/** POST /api/admin/patients/:id/medications - эмч жор бичнэ, өвчтөний апп-д эмийн сануулга болно (A10) */
 export const POST = handler(async (req: Request, { params }: Ctx) => {
   await requireUser("ADMIN", "DOCTOR");
   const userId = (await params).id;

@@ -9,7 +9,7 @@ import { findPackage } from "@/lib/packages";
 
 const { appointments, doctors, familyMembers } = schema;
 
-/** GET /api/appointments?scope=upcoming|past — миний захиалгууд (ирэх цагт цуцалсныг харуулахгүй) */
+/** GET /api/appointments?scope=upcoming|past - миний захиалгууд (ирэх цагт цуцалсныг харуулахгүй) */
 export const GET = handler(async (req: Request) => {
   const s = await requireUser();
   const past = new URL(req.url).searchParams.get("scope") === "past";
@@ -38,7 +38,7 @@ const Create = z.object({
   packageId: z.string().optional(),
 });
 
-/** POST /api/appointments — цаг захиалах */
+/** POST /api/appointments - цаг захиалах */
 export const POST = handler(async (req: Request) => {
   const s = await requireUser();
   const data = await body(req, Create);

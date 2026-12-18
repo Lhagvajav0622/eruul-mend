@@ -6,7 +6,7 @@ import { MedInput } from "@/lib/schemas";
 
 const { medications } = schema;
 
-/** GET /api/medications?active=true — миний эмүүд */
+/** GET /api/medications?active=true - миний эмүүд */
 export const GET = handler(async (req: Request) => {
   const s = await requireUser();
   const active = new URL(req.url).searchParams.get("active") === "true";
@@ -24,7 +24,7 @@ export const GET = handler(async (req: Request) => {
   );
 });
 
-/** POST /api/medications — эм нэмэх (4 алхамт урсгалын эцэст) */
+/** POST /api/medications - эм нэмэх (4 алхамт урсгалын эцэст) */
 export const POST = handler(async (req: Request) => {
   const s = await requireUser();
   const data = await body(req, MedInput);

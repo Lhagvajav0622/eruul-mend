@@ -9,7 +9,7 @@ const { appointments, doctors, departments } = schema;
 const Query = z.object({ days: z.coerce.number().int().min(1).max(365).default(30) });
 
 /**
- * GET /api/admin/reports?days=30 — A11 Тайлан.
+ * GET /api/admin/reports?days=30 - A11 Тайлан.
  * Тухайн хугацааны захиалга, өдөр бүрээр, тасгаар, мөн өмнөх ижил хугацаатай харьцуулалт.
  */
 export const GET = handler(async (req: Request) => {

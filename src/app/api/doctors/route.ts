@@ -4,7 +4,7 @@ import { handler, ok } from "@/lib/http";
 
 const { doctors, departments, hospitals } = schema;
 
-/** GET /api/doctors?department=internal&q=бат — апп-д харагдах эмч нар */
+/** GET /api/doctors?department=internal&q=бат - апп-д харагдах эмч нар */
 export const GET = handler(async (req: Request) => {
   const url = new URL(req.url);
   const department = url.searchParams.get("department");

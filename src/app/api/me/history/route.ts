@@ -5,7 +5,7 @@ import { handler, ok } from "@/lib/http";
 
 const { appointments, assessments } = schema;
 
-/** GET /api/me/history — 5.x Өвчний түүх: өнгөрсөн үзлэгүүд ба дууссан AI үнэлгээнүүд */
+/** GET /api/me/history - 5.x Өвчний түүх: өнгөрсөн үзлэгүүд ба дууссан AI үнэлгээнүүд */
 export const GET = handler(async () => {
   const s = await requireUser();
   const db = getDb();

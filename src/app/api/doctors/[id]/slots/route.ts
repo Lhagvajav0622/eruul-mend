@@ -7,7 +7,7 @@ import { releaseExpiredHolds } from "@/lib/payments";
 const { doctors, appointments, scheduleBlocks } = schema;
 type Ctx = { params: Promise<{ id: string }> };
 
-/** GET /api/doctors/:id/slots?date=2026-12-01 — тухайн өдрийн сул цаг */
+/** GET /api/doctors/:id/slots?date=2026-12-01 - тухайн өдрийн сул цаг */
 export const GET = handler(async (req: Request, { params }: Ctx) => {
   const { id } = await params;
   const date = new URL(req.url).searchParams.get("date");

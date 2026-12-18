@@ -5,7 +5,7 @@ import { localeFrom } from "@/lib/i18n";
 
 const { departments, doctors, hospitals } = schema;
 
-/** GET /api/departments?lang=en — тасгууд (эмчийн тоотой) */
+/** GET /api/departments?lang=en - тасгууд (эмчийн тоотой) */
 export const GET = handler(async (req: Request) => {
   const en = localeFrom(req) === "en";
   const rows = await getDb()

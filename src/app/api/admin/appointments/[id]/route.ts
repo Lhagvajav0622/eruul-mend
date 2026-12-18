@@ -14,7 +14,7 @@ const Schema = z.object({
   startsAt: z.coerce.date().optional(),
 });
 
-/** PATCH /api/admin/appointments/:id — төлөв солих (Ирсэн, Үзлэг дууссан…), эмчийн тэмдэглэл */
+/** PATCH /api/admin/appointments/:id - төлөв солих (Ирсэн, Үзлэг дууссан…), эмчийн тэмдэглэл */
 export const PATCH = handler(async (req: Request, { params }: Ctx) => {
   await requireUser("ADMIN", "DOCTOR");
   const data = await body(req, Schema);

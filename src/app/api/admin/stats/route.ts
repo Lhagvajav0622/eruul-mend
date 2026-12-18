@@ -6,7 +6,7 @@ import { ubDate } from "@/lib/slots";
 
 const { appointments, assessments, doctors } = schema;
 
-/** GET /api/admin/stats?date=2026-12-01 — A2 Хянах самбарын KPI */
+/** GET /api/admin/stats?date=2026-12-01 - A2 Хянах самбарын KPI */
 export const GET = handler(async (req: Request) => {
   await requireUser("ADMIN", "DOCTOR");
   const date = new URL(req.url).searchParams.get("date") ?? todayUB();

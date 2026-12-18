@@ -12,7 +12,7 @@ const Query = z.object({ doctorId: z.string().min(1), from: z.string().regex(/^\
 const addDays = (day: string, n: number) => new Date(ubDate(day, "12:00").getTime() + n * 86_400_000).toISOString().slice(0, 10);
 
 /**
- * GET /api/admin/schedule?doctorId=...&from=2026-12-14 — A5 Эмчийн 7 хоногийн хуваарь.
+ * GET /api/admin/schedule?doctorId=...&from=2026-12-14 - A5 Эмчийн 7 хоногийн хуваарь.
  * Өдөр бүрийн цаг: free | booked | blocked | past, захиалгатай бол өвчтөний нэр.
  */
 export const GET = handler(async (req: Request) => {

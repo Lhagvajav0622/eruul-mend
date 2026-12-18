@@ -6,7 +6,7 @@ import { HttpError, handler, ok } from "@/lib/http";
 const { users } = schema;
 type Ctx = { params: Promise<{ id: string }> };
 
-/** DELETE /api/admin/staff/:id — ажилтны эрхийг хасна (өөрийгөө хасахгүй) */
+/** DELETE /api/admin/staff/:id - ажилтны эрхийг хасна (өөрийгөө хасахгүй) */
 export const DELETE = handler(async (_req: Request, { params }: Ctx) => {
   const s = await requireUser("ADMIN");
   const id = (await params).id;

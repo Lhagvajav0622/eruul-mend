@@ -7,7 +7,7 @@ import { DoctorInput } from "@/lib/admin-schemas";
 const { doctors, departments } = schema;
 type Ctx = { params: Promise<{ id: string }> };
 
-/** PATCH /api/admin/doctors/:id — засах, апп-д харагдах эсэх */
+/** PATCH /api/admin/doctors/:id - засах, апп-д харагдах эсэх */
 export const PATCH = handler(async (req: Request, { params }: Ctx) => {
   await requireUser("ADMIN");
   const data = await body(req, DoctorInput.partial());

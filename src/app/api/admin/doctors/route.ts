@@ -7,7 +7,7 @@ import { ubDate } from "@/lib/slots";
 
 const { doctors, departments, hospitals, appointments } = schema;
 
-/** GET /api/admin/doctors — A6 Эмч нар (апп-д нуусан эмч нарыг ч), өнөөдрийн захиалгын тоотой */
+/** GET /api/admin/doctors - A6 Эмч нар (апп-д нуусан эмч нарыг ч), өнөөдрийн захиалгын тоотой */
 export const GET = handler(async () => {
   await requireUser("ADMIN", "DOCTOR");
   const db = getDb();
@@ -33,7 +33,7 @@ export const GET = handler(async () => {
   });
 });
 
-/** POST /api/admin/doctors — A7 Эмч нэмэх */
+/** POST /api/admin/doctors - A7 Эмч нэмэх */
 export const POST = handler(async (req: Request) => {
   await requireUser("ADMIN");
   const data = await body(req, DoctorInput);

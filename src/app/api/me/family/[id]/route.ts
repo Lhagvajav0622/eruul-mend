@@ -13,7 +13,7 @@ async function own(id: string, userId: string) {
   return m;
 }
 
-/** PATCH /api/me/family/:id — гэр бүлийн гишүүн засах */
+/** PATCH /api/me/family/:id - гэр бүлийн гишүүн засах */
 export const PATCH = handler(async (req: Request, { params }: Ctx) => {
   const s = await requireUser();
   const m = await own((await params).id, s.userId);
@@ -22,7 +22,7 @@ export const PATCH = handler(async (req: Request, { params }: Ctx) => {
   return ok(row);
 });
 
-/** DELETE /api/me/family/:id — устгах. Удахгүй болох захиалгатай бол эхлээд цуцлах ёстой */
+/** DELETE /api/me/family/:id - устгах. Удахгүй болох захиалгатай бол эхлээд цуцлах ёстой */
 export const DELETE = handler(async (_req: Request, { params }: Ctx) => {
   const s = await requireUser();
   const m = await own((await params).id, s.userId);

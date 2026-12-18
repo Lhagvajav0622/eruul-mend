@@ -7,7 +7,7 @@ import { glucoseLevel } from "@/lib/glucose";
 
 const { glucoseReadings } = schema;
 
-/** GET /api/glucose?hours=8 — сүүлийн хэмжилтүүд + график өгөгдөл */
+/** GET /api/glucose?hours=8 - сүүлийн хэмжилтүүд + график өгөгдөл */
 export const GET = handler(async (req: Request) => {
   const s = await requireUser();
   const hours = Math.min(Number(new URL(req.url).searchParams.get("hours") ?? 24) || 24, 24 * 90);
@@ -20,7 +20,7 @@ export const GET = handler(async (req: Request) => {
   return ok({ latest: readings[0] ?? null, targetRange: { low: 3.9, high: 10.0, unit: "mmol/L" }, readings });
 });
 
-/** POST /api/glucose — NFC мэдрэгчээс эсвэл гараар оруулсан утга */
+/** POST /api/glucose - NFC мэдрэгчээс эсвэл гараар оруулсан утга */
 export const POST = handler(async (req: Request) => {
   const s = await requireUser();
   const data = await body(req, GlucoseInput);

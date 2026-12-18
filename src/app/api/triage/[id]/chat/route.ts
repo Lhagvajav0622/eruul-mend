@@ -20,7 +20,7 @@ const Schema = z.object({
 });
 
 /**
- * POST /api/triage/:id/chat — 2.3 AI-тай чөлөөтэй ярилцах.
+ * POST /api/triage/:id/chat - 2.3 AI-тай чөлөөтэй ярилцах.
  * Буцаах:
  *  - { reply }                       AI тодруулах асуулт асуусан, чат үргэлжилнэ
  *  - { reply, question, progress }   хангалттай мэдээлэл цугласан, үлдсэн асуултыг 2.4 дээр

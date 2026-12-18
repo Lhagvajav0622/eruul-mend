@@ -4,7 +4,7 @@ import { body, handler, ok } from "@/lib/http";
 
 const Schema = z.object({ phone: z.string().min(8) });
 
-/** POST /api/auth/otp/request — SMS код илгээх */
+/** POST /api/auth/otp/request - SMS код илгээх */
 export const POST = handler(async (req: Request) => {
   const { phone } = await body(req, Schema);
   return ok(await requestOtp(phone));

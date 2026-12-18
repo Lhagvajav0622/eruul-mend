@@ -62,7 +62,7 @@ export const GET = handler(async (req: Request) => {
 });
 
 /**
- * POST /api/admin/appointments — ресепшн утсаар/биеэр ирсэн өвчтөнд цаг авна.
+ * POST /api/admin/appointments - ресепшн утсаар/биеэр ирсэн өвчтөнд цаг авна.
  * Утасны дугаараар хэрэглэгчийг олж, байхгүй бол үүсгэнэ. Төлбөрийг эмнэлэг дээр авна.
  */
 export const POST = handler(async (req: Request) => {

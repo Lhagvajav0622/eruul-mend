@@ -6,7 +6,7 @@ const { appointments } = schema;
 type Ctx = { params: Promise<{ id: string }> };
 
 /**
- * GET /api/appointments/:id/ics?t=... — "Хуанлид нэмэх".
+ * GET /api/appointments/:id/ics?t=... - "Хуанлид нэмэх".
  * Safari/Chrome-оор нээхэд утасны хуанли руу нэмэх цонх гарна. t нь захиалгын хариунд ирдэг calendarToken.
  */
 export async function GET(req: Request, { params }: Ctx) {

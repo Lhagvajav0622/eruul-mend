@@ -9,7 +9,7 @@ type Ctx = { params: Promise<{ id: string }> };
 
 const Schema = z.object({ scheduledAt: z.coerce.date(), status: z.enum(["TAKEN", "SKIPPED"]) });
 
-/** POST /api/medications/:id/logs — «Уусан» / «Алгасах» */
+/** POST /api/medications/:id/logs - Уусан / Алгасах */
 export const POST = handler(async (req: Request, { params }: Ctx) => {
   const s = await requireUser();
   const { id } = await params;

@@ -2,7 +2,7 @@ import { handler, ok } from "@/lib/http";
 import { localeFrom } from "@/lib/i18n";
 import { listPackages } from "@/lib/packages";
 
-/** GET /api/packages — Нүүрний "Багцууд" */
+/** GET /api/packages - Нүүрний "Багцууд" */
 export const GET = handler(async (req: Request) => {
   const en = localeFrom(req) === "en";
   return ok(

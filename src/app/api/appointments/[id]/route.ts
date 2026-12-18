@@ -22,7 +22,7 @@ export const GET = handler(async (_req: Request, { params }: Ctx) => {
   return ok({ ...a, calendarToken: calendarToken(a.id) });
 });
 
-/** DELETE /api/appointments/:id — цуцлах */
+/** DELETE /api/appointments/:id - цуцлах */
 export const DELETE = handler(async (_req: Request, { params }: Ctx) => {
   const s = await requireUser();
   const a = await own((await params).id, s.userId);
