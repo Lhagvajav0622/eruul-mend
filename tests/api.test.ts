@@ -53,6 +53,7 @@ const payment = await import("@/app/api/appointments/[id]/payment/route");
 const testPay = await import("@/app/api/appointments/[id]/payment/test-pay/route");
 const ics = await import("@/app/api/appointments/[id]/ics/route");
 const packages = await import("@/app/api/packages/route");
+const claim = await import("@/app/api/triage/[id]/claim/route");
 
 const url = (p: string) => `http://localhost${p}`;
 const get = (p: string) => new Request(url(p));
@@ -282,6 +283,13 @@ describe("AI чат", () => {
     expect(r.status).toBe(200);
     expect(r.data.mode).toBe("fallback");
     expect(r.data.question.id).toBe("red_flags");
+
+    // Зочин нэвтэрсний дараа үнэлгээгээ өөртөө холбоно
+    await login(DEMO_PHONE);
+    const c = await json(await claim.POST(send("", "POST", { guestToken: start.data.guestToken }), ctx(start.data.id)));
+    expect(c.status).toBe(200);
+    const again = await json(await claim.POST(send("", "POST", { guestToken: start.data.guestToken }), ctx(start.data.id)));
+    expect(again.status).toBe(404);
   });
 });
 
