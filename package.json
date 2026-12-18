@@ -2,7 +2,7 @@
   "name": "eruul-mend",
   "version": "0.1.0",
   "private": true,
-  "description": "Эрүүл мэнд — AI анхан шатны зөвлөгөө, эмнэлгийн цаг захиалга, эм болон цусан дахь сахарын бүртгэлийн backend (Next.js + PostgreSQL)",
+  "description": "Эрүүл мэнд - AI анхан шатны зөвлөгөө, эмнэлгийн цаг захиалга, эм болон цусан дахь сахарын бүртгэлийн backend (Next.js + PostgreSQL)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
