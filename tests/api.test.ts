@@ -61,6 +61,11 @@ const blocks = await import("@/app/api/admin/schedule-blocks/route");
 const block = await import("@/app/api/admin/schedule-blocks/[id]/route");
 const adminAppt = await import("@/app/api/admin/appointments/[id]/route");
 const staff = await import("@/app/api/admin/staff/route");
+const adminPackages = await import("@/app/api/admin/packages/route");
+const adminPackage = await import("@/app/api/admin/packages/[id]/route");
+const family = await import("@/app/api/me/family/route");
+const familyOne = await import("@/app/api/me/family/[id]/route");
+const reports2 = await import("@/app/api/admin/reports/route");
 
 const url = (p: string) => `http://localhost${p}`;
 const get = (p: string) => new Request(url(p));
@@ -320,6 +325,46 @@ describe("эмнэлгийн удирдлага", () => {
     expect(st.status).toBe(201);
     const all = await json(await staff.GET());
     expect(all.data.some((x: { phone: string }) => x.phone === "+97688990011")).toBe(true);
+  });
+});
+
+describe("багц, гэр бүл, эрх", () => {
+  it("самбараас багц нэмэх, засах, нуух, устгах", async () => {
+    await login(ADMIN_PHONE);
+    const made = await json(
+      await adminPackages.POST(send("", "POST", { name: "Зүрхний багц", description: "ЭКГ, эхо", price: 80000, departmentSlug: "internal", items: ["ЭКГ", "Эхо"] })),
+    );
+    expect(made.status).toBe(201);
+    expect((await json(await packages.GET(get("/api/packages")))).data.some((p: { id: string }) => p.id === made.data.id)).toBe(true);
+    const edited = await json(
+      await adminPackage.PATCH(send("", "PATCH", { name: "Зүрхний багц", price: 90000, departmentSlug: "internal", items: ["ЭКГ"], active: false }), ctx(made.data.id)),
+    );
+    expect(edited.data.price).toBe(90000);
+    // Идэвхгүй багц апп-д харагдахгүй
+    expect((await json(await packages.GET(get("/api/packages")))).data.some((p: { id: string }) => p.id === made.data.id)).toBe(false);
+    expect((await adminPackage.DELETE(get(""), ctx(made.data.id))).status).toBe(200);
+    const bad = await json(await adminPackages.POST(send("", "POST", { name: "Буруу", price: 1, departmentSlug: "байхгүй" })));
+    expect(bad.status).toBe(400);
+  });
+
+  it("гэр бүлийн гишүүн засах, устгах", async () => {
+    await login(DEMO_PHONE);
+    const m = await json(await family.POST(send("", "POST", { name: "Тэмүүлэн", relation: "Хүү" })));
+    const e = await json(await familyOne.PATCH(send("", "PATCH", { name: "Тэмүүжин" }), ctx(m.data.id)));
+    expect(e.data.name).toBe("Тэмүүжин");
+    expect((await familyOne.DELETE(get(""), ctx(m.data.id))).status).toBe(200);
+    expect((await familyOne.DELETE(get(""), ctx(m.data.id))).status).toBe(404);
+  });
+
+  it("эмч эрхтэй хэрэглэгч тайлан, ажилтан, эмч нэмэхэд хандахгүй", async () => {
+    await login(ADMIN_PHONE);
+    await staff.POST(send("", "POST", { phone: "88990022", name: "Эмч", role: "DOCTOR" }));
+    await login("88990022");
+    expect((await reports2.GET(get("/x?days=7"))).status).toBe(403);
+    expect((await staff.GET()).status).toBe(403);
+    expect((await adminDoctors.POST(send("", "POST", {}))).status).toBe(403);
+    expect((await adminPackages.POST(send("", "POST", {}))).status).toBe(403);
+    expect((await adminDoctors.GET()).status).toBe(200);
   });
 });
 

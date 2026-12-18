@@ -123,6 +123,7 @@ npm run dev                 # http://localhost:3000
 | `GET` | `/api/admin/schedule?doctorId=&from=` | 7 хоногийн хуваарь (сул, захиалгатай, хаасан) |
 | `POST` `DELETE` | `/api/admin/schedule-blocks[/:id]` | Цаг хаах, буцааж нээх |
 | `POST` | `/api/admin/appointments` | Ресепшнээс цаг авах (утасны дугаараар) |
+| `GET` `POST` `PATCH` `DELETE` | `/api/admin/packages[/:id]` | Багц үйлчилгээ удирдах |
 | `GET` `POST` `DELETE` | `/api/admin/staff[/:id]` | Ажилтан, эрх |
 | `GET` | `/api/admin/patients?q=&days=` | Өвчтөнүүд, сүүлийн ба дараагийн үзлэг |
 | `GET` | `/api/admin/patients/:id` | Өвчтөний профайл: үзлэг, AI үнэлгээ, эм, сахар |

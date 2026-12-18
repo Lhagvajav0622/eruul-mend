@@ -39,3 +39,23 @@ export const StaffInput = z.object({
   name: z.string().trim().min(2).max(80),
   role: z.enum(["ADMIN", "DOCTOR"]),
 });
+
+/** Багц: англи нэр, тайлбар хоосон бол монголоор нь харуулна */
+export const PackageInput = z.object({
+  name: z.string().trim().min(2).max(80),
+  nameEn: z.string().trim().max(80).optional(),
+  description: z.string().trim().max(300).default(""),
+  descriptionEn: z.string().trim().max(300).optional(),
+  price: z.coerce.number().int().min(0).max(50_000_000),
+  departmentSlug: z.string().min(1),
+  items: z.array(z.string().trim().min(1).max(120)).max(30).default([]),
+  active: z.boolean().default(true),
+});
+
+export const FamilyInput = z.object({
+  name: z.string().trim().min(2).max(80),
+  relation: z.string().trim().min(2).max(40),
+  registerNo: z.string().trim().max(20).optional(),
+  birthDate: z.coerce.date().optional(),
+  note: z.string().trim().max(200).optional(),
+});

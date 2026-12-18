@@ -85,6 +85,22 @@ export const familyMembers = pgTable("family_members", {
   createdAt: createdAt(),
 });
 
+/** Эмнэлгийн багц үйлчилгээ (Нүүр -> "Багцууд"), самбараас удирдана */
+export const packages = pgTable("packages", {
+  id: id(),
+  nameMn: text("name_mn").notNull(),
+  nameEn: text("name_en").notNull(),
+  descriptionMn: text("description_mn").notNull().default(""),
+  descriptionEn: text("description_en").notNull().default(""),
+  /** ₮ */
+  price: integer("price").notNull(),
+  /** Хамаарах тасаг: энэ тасгийн эмч нараас сонгоно */
+  departmentSlug: text("department_slug").notNull(),
+  items: jsonb("items").$type<{ mn: string; en: string }[]>().notNull().default(sql`'[]'::jsonb`),
+  active: boolean("active").notNull().default(true),
+  createdAt: createdAt(),
+});
+
 export const hospitals = pgTable("hospitals", {
   id: id(),
   name: text("name").notNull(),

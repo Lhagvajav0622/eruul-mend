@@ -1,18 +1,18 @@
 import { handler, ok } from "@/lib/http";
 import { localeFrom } from "@/lib/i18n";
-import { PACKAGES } from "@/lib/packages";
+import { listPackages } from "@/lib/packages";
 
 /** GET /api/packages — Нүүрний "Багцууд" */
 export const GET = handler(async (req: Request) => {
-  const lang = localeFrom(req);
+  const en = localeFrom(req) === "en";
   return ok(
-    PACKAGES.map((p) => ({
+    (await listPackages()).map((p) => ({
       id: p.id,
-      name: p.name[lang],
-      description: p.description[lang],
+      name: en ? p.nameEn : p.nameMn,
+      description: en ? p.descriptionEn : p.descriptionMn,
       price: p.price,
       departmentSlug: p.departmentSlug,
-      items: p.items.map((i) => i[lang]),
+      items: p.items.map((i) => (en ? i.en : i.mn)),
     })),
   );
 });

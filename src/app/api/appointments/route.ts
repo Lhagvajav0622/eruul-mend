@@ -65,7 +65,7 @@ export const POST = handler(async (req: Request) => {
   }
 
   await releaseExpiredHolds();
-  const pkg = data.packageId ? findPackage(data.packageId) : undefined;
+  const pkg = data.packageId ? await findPackage(data.packageId) : undefined;
   if (data.packageId && !pkg) throw new HttpError(404, "PACKAGE_NOT_FOUND");
   const price = pkg?.price ?? doctor.fee;
   const endsAt = new Date(
@@ -76,7 +76,7 @@ export const POST = handler(async (req: Request) => {
       .insert(appointments)
       .values({
         ...data,
-        reason: pkg ? [pkg.name.mn, data.reason].filter(Boolean).join(", ") : data.reason,
+        reason: pkg ? [pkg.nameMn, data.reason].filter(Boolean).join(", ") : data.reason,
         price,
         endsAt,
         patientId: s.userId,

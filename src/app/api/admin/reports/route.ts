@@ -13,7 +13,7 @@ const Query = z.object({ days: z.coerce.number().int().min(1).max(365).default(3
  * Тухайн хугацааны захиалга, өдөр бүрээр, тасгаар, мөн өмнөх ижил хугацаатай харьцуулалт.
  */
 export const GET = handler(async (req: Request) => {
-  await requireUser("ADMIN", "DOCTOR");
+  await requireUser("ADMIN");
   const { days } = Query.parse(Object.fromEntries(new URL(req.url).searchParams));
   const db = getDb();
   const to = new Date();
