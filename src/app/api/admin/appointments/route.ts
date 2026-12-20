@@ -11,6 +11,7 @@ const { appointments, assessments, departments, doctors, users } = schema;
 
 const Query = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   status: z.enum(appointments.status.enumValues).optional(),
   doctorId: z.string().optional(),
   department: z.string().optional(),
@@ -18,7 +19,7 @@ const Query = z.object({
 });
 
 /**
- * GET /api/admin/appointments?date=2026-12-01&status=CONFIRMED&department=internal&doctorId=…&urgency=TODAY
+ * GET /api/admin/appointments?date=2026-12-01 (эсвэл from=2026-12-01, тэр өдрөөс хойших)&status=CONFIRMED&department=internal&doctorId=…&urgency=TODAY
  * Эмнэлгийн самбар (A3 Цаг захиалгууд)
  */
 export const GET = handler(async (req: Request) => {
@@ -44,6 +45,7 @@ export const GET = handler(async (req: Request) => {
     where: and(
       q.date ? gte(appointments.startsAt, ubDate(q.date, "00:00")) : undefined,
       q.date ? lte(appointments.startsAt, ubDate(q.date, "23:59")) : undefined,
+      q.from ? gte(appointments.startsAt, ubDate(q.from, "00:00")) : undefined,
       q.status ? eq(appointments.status, q.status) : undefined,
       q.doctorId ? eq(appointments.doctorId, q.doctorId) : undefined,
       doctorIds ? inArray(appointments.doctorId, doctorIds) : undefined,
