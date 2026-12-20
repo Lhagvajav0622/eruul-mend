@@ -4,12 +4,12 @@ import { getDb, schema } from "@/db";
 import { HttpError, handler, ok } from "@/lib/http";
 import { glucoseLevel } from "@/lib/glucose";
 
-const { users, appointments, assessments, medications, glucoseReadings } = schema;
+const { users, appointments, assessments, medications, glucoseReadings, accessLogs } = schema;
 type Ctx = { params: Promise<{ id: string }> };
 
 /** GET /api/admin/patients/:id - A9 Өвчтөний профайл: үзлэгүүд, AI үнэлгээ, эм, сахар */
 export const GET = handler(async (_req: Request, { params }: Ctx) => {
-  await requireUser("ADMIN", "DOCTOR");
+  const staff = await requireUser("ADMIN", "DOCTOR");
   const id = (await params).id;
   const db = getDb();
   const patient = await db.query.users.findFirst({
@@ -27,6 +27,8 @@ export const GET = handler(async (_req: Request, { params }: Ctx) => {
     },
   });
   if (!patient) throw new HttpError(404, "NOT_FOUND");
+  // Хэн, хэзээ өвчтөний мэдээллийг нээснийг бүртгэнэ
+  await db.insert(accessLogs).values({ staffId: staff.userId, patientId: id, action: "VIEW_PROFILE" });
 
   const [visits, triage, meds, glucose] = await Promise.all([
     db.query.appointments.findMany({

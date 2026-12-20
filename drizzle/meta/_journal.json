@@ -43,6 +43,13 @@
       "when": 1797613813855,
       "tag": "0005_packages",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797780000000,
+      "tag": "0006_access_logs",
+      "breakpoints": true
     }
   ]
 }

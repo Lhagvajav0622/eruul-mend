@@ -158,6 +158,19 @@ export const scheduleBlocks = pgTable("schedule_blocks", {
   reason: text("reason"),
 });
 
+/** Ажилтан өвчтөний мэдээллийг нээсэн бүртгэл */
+export const accessLogs = pgTable("access_logs", {
+  id: id(),
+  staffId: text("staff_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  patientId: text("patient_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  action: text("action").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const assessments = pgTable("assessments", {
   id: id(),
   userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
