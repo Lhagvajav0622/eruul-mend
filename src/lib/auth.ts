@@ -46,7 +46,7 @@ export async function requestOtp(rawPhone: string) {
 }
 
 /** Туршилтын бүртгэлүүд (seed) болон OTP_DEV_PHONES-д SMS явуулахгүй */
-const devPhones = () => new Set(["88112233", "99119911", ...(process.env.OTP_DEV_PHONES ?? "").split(",").map((x) => x.trim()).filter(Boolean)]);
+const devPhones = () => new Set(["88112233", "99119911", "99119922", ...(process.env.OTP_DEV_PHONES ?? "").split(",").map((x) => x.trim()).filter(Boolean)]);
 
 /**
  * Verify.MN Notify-оор нэвтрэх код илгээнэ (otp.login загвар). VERIFY_MN_KEY тохируулаагүй бол явуулахгүй.
@@ -54,7 +54,7 @@ const devPhones = () => new Set(["88112233", "99119911", ...(process.env.OTP_DEV
  */
 async function sendOtpSms(phone: string, code: string): Promise<boolean> {
   const key = (process.env.VERIFY_MN_KEY ?? "").trim();
-  if (!key || devPhones().has(phone)) return false;
+  if (!key || devPhones().has(phone.replace(/^\+976/, ""))) return false;
   try {
     const res = await fetch("https://api.verify.mn/notify", {
       method: "POST",
