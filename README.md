@@ -35,6 +35,8 @@ npm run dev                 # http://localhost:3000
 | `AI_MODEL` | Загвар (Gemini-д анхдагч `gemini-3.1-flash-lite`, Gateway ашиглах бол заавал тохируулна). Vercel дээр OIDC-оор нэвтэрнэ, бусад газар `AI_GATEWAY_API_KEY`. `AI_DISABLED=true` бол унтраана |
 | `PAYMENT_MODE` | `live` бол жинхэнэ QPay (`QPAY_USERNAME`, `QPAY_PASSWORD`, `QPAY_INVOICE_CODE`, sandbox-д `QPAY_BASE_URL`). Бусад үед туршилтын горим |
 | `OTP_DEV_MODE` | `true` бол OTP кодыг хариунд `devCode` болгож буцаана. Production-д `false` |
+| `VERIFY_MN_KEY` | Verify.MN түлхүүр. Байвал нэвтрэх кодыг SMS-ээр (Notify, `otp.login`) илгээнэ. SMS яваагүй үед `OTP_DEV_MODE=true` бол код хариунд буцна |
+| `OTP_DEV_PHONES` | SMS явуулахгүй туршилтын дугаарууд (таслалаар). Seed-ийн 88112233, 99119911 үргэлж орно |
 
 ### Туршилтын хэрэглэгч (seed)
 

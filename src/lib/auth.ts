@@ -1,6 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies, headers } from "next/headers";
-import { createHash, randomInt } from "node:crypto";
+import { createHash, randomInt, randomUUID } from "node:crypto";
 import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import type { Role } from "@/db/schema";
@@ -38,9 +38,37 @@ export async function requestOtp(rawPhone: string) {
 
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   await db.insert(otpCodes).values({ phone, codeHash: hashCode(phone, code), expiresAt: new Date(Date.now() + OTP_TTL_MS) });
-  // TODO: SMS үйлчилгээ холбох (Unitel / Mobicom / Skytel SMS API)
   const dev = process.env.OTP_DEV_MODE === "true";
-  return { phone, expiresIn: OTP_TTL_MS / 1000, ...(dev ? { devCode: code } : {}) };
+  const sent = await sendOtpSms(phone, code);
+  // SMS яваагүй бөгөөд туршилтын горим асаалттай бол кодыг хариунд буцаана
+  if (!sent && !dev) throw new HttpError(503, "SMS_UNAVAILABLE", "Код илгээж чадсангүй. Дахин оролдоно уу");
+  return { phone, expiresIn: OTP_TTL_MS / 1000, sms: sent, ...(!sent && dev ? { devCode: code } : {}) };
+}
+
+/** Туршилтын бүртгэлүүд (seed) болон OTP_DEV_PHONES-д SMS явуулахгүй */
+const devPhones = () => new Set(["88112233", "99119911", ...(process.env.OTP_DEV_PHONES ?? "").split(",").map((x) => x.trim()).filter(Boolean)]);
+
+/**
+ * Verify.MN Notify-оор нэвтрэх код илгээнэ (otp.login загвар). VERIFY_MN_KEY тохируулаагүй бол явуулахгүй.
+ * Амжилттай хүлээн авсан бол true.
+ */
+async function sendOtpSms(phone: string, code: string): Promise<boolean> {
+  const key = (process.env.VERIFY_MN_KEY ?? "").trim();
+  if (!key || devPhones().has(phone)) return false;
+  try {
+    const res = await fetch("https://api.verify.mn/notify", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "Idempotency-Key": randomUUID() },
+      body: JSON.stringify({ phone, type: "otp.login", data: { code, minutes: Math.round(OTP_TTL_MS / 60_000) } }),
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (res.ok) return true;
+    console.error("Verify.MN notify", res.status, (await res.text().catch(() => "")).slice(0, 200));
+    return false;
+  } catch (e) {
+    console.error("Verify.MN notify", e instanceof Error ? e.message : e);
+    return false;
+  }
 }
 
 export async function verifyOtp(rawPhone: string, code: string) {
