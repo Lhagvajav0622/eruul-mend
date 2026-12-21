@@ -19,6 +19,9 @@ const Schema = z.object({
   guestToken: z.string().optional(),
 });
 
+// AI удвал дүрмийн асуулт руу шилжих хугацаа үлдээнэ
+export const maxDuration = 60;
+
 /**
  * POST /api/triage/:id/chat - 2.3 AI-тай чөлөөтэй ярилцах.
  * Буцаах:

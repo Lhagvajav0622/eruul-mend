@@ -109,7 +109,7 @@ export async function callModel(messages: Msg[]): Promise<string | null> {
       method: "POST",
       headers: { authorization: `Bearer ${p.token}`, "content-type": "application/json" },
       body: JSON.stringify({ model: p.model, max_tokens: 2000, ...p.extra, messages }),
-      signal: AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) {
       console.error("AI", p.url.includes("google") ? "gemini" : "gateway", res.status, (await res.text()).slice(0, 300));
